@@ -3,11 +3,11 @@ import { ToolLanding, pageMetadata, type ToolPageData } from "@/components/site/
 import { COMPARE_CHECKED, TOOLS } from "@/config/compare";
 
 const DESC =
-  "Put any screenshot in a clean macOS-style window on a background. Light or dark, with a title. Free, no upload, and it works on Windows and Linux too.";
+  "Put a screenshot in a light or dark macOS-style window with a custom title and background. Works in browsers on Windows and Linux too.";
 
 export const metadata = pageMetadata({
   path: "/macos-window-frame/",
-  title: "Add a macOS window frame to a screenshot · Shotcandy",
+  title: "Add a macOS window frame to a screenshot · MindHolt Mock",
   social: "Add a macOS window frame to any screenshot",
   description: DESC,
   image: "/og/macos-window-frame.png",
@@ -23,7 +23,7 @@ const d: ToolPageData = {
       Add a <em>macOS window frame</em> to any screenshot
     </>
   ),
-  lede: "Paste a screenshot and get a crisp macOS-style window on a beautiful background. Free, private and instant: nothing is uploaded, and it works the same on Windows and Linux.",
+  lede: "Paste a screenshot and choose a background and macOS-style window frame. The browser draws the frame, including on Windows and Linux.",
   style: "sherbet",
   frameLabel: "frame",
   hero: {
@@ -176,14 +176,6 @@ const d: ToolPageData = {
         ],
       },
       {
-        feature: "Image stays on your device",
-        values: ["Yes", "Yes, it says so", "Yes, a native app", "Yes, unless you use its Cloud"],
-      },
-      {
-        feature: "Open source",
-        values: ["Yes, MIT", "Not stated", "No", "No"],
-      },
-      {
         feature: "Style many screenshots at once",
         values: ["Yes, up to 100", "Not listed", "Not listed", "Not listed"],
       },
@@ -194,11 +186,11 @@ const d: ToolPageData = {
   faq: [
     [
       "Is it free to add a macOS frame?",
-      "Yes. Shotcandy is free and open source, with no sign-up, and the corner credit is one click off. Export up to 4× resolution as PNG, JPEG or WebP.",
+      "Yes. No sign-up is required. Export up to 4× resolution as PNG, JPEG or WebP.",
     ],
     [
-      "Is my screenshot uploaded?",
-      "No. The frame is drawn in your browser with the canvas API. Your image never leaves your device.",
+      "Where is the frame rendered?",
+      "The editor draws the frame in your browser using the canvas API.",
     ],
     [
       "Can I use a dark window or add a title?",

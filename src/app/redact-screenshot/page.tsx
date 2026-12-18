@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { ToolLanding, pageMetadata, type ToolPageData } from "@/components/site/ToolLanding";
-import { INKOUT_URL } from "@/config/site";
 
 const DESC =
-  "Blur, pixelate or cover emails, names and numbers with a solid box before you share a screenshot. Runs in your browser; nothing is uploaded.";
+  "Blur, pixelate or cover emails, names and numbers with a solid box in your browser before sharing a screenshot.";
 
 export const metadata = pageMetadata({
   path: "/redact-screenshot/",
-  title: "Redact a screenshot: blur, pixelate or box · Shotcandy",
+  title: "Redact a screenshot: blur, pixelate or box · MindHolt Mock",
   social: "Blur, pixelate or cover private details in a screenshot",
   description: DESC,
   image: "/og/redact-screenshot.png",
@@ -33,7 +32,7 @@ const d: ToolPageData = {
   hero: {
     src: "/showcase/redact-hero.webp",
     alt: "A dashboard screenshot in a macOS window with the user's email pixelated and the site name blurred",
-    pills: ["Pixelate", "Blur", "Nothing uploaded"],
+    pills: ["Pixelate", "Blur", "Solid box"],
     width: 1100,
     height: 756,
   },
@@ -151,13 +150,12 @@ const d: ToolPageData = {
       ),
     },
     {
-      title: "Redact a screenshot without uploading it",
+      title: "Review what you share",
       body: (
         <>
           <p>
-            Many online redaction tools ask you to upload the very image you&apos;re trying to keep
-            private. Shotcandy is a static website: the screenshot is decoded, redacted and exported
-            inside your browser tab. There is no server that could receive it, and no account.
+            The editor decodes, redacts and exports the screenshot in your browser. Inspect the
+            exported image at full size before sending it to someone else.
           </p>
           <p>
             The export contains only the redacted pixels. The original screenshot does stay in your
@@ -166,28 +164,6 @@ const d: ToolPageData = {
             file.
           </p>
         </>
-      ),
-    },
-    {
-      id: "inkout",
-      title: "Sharing your screen live, not a screenshot?",
-      body: (
-        <p>
-          A blur box fixes one image. On a call or in a recording the page keeps moving, so the
-          private part has to be hidden in the page itself.{" "}
-          <a
-            href={INKOUT_URL}
-            target="_blank"
-            rel="noopener"
-            data-umami-event="inkout-click"
-            data-umami-event-from="redact-page"
-          >
-            Inkout
-          </a>
-          , our Chrome extension, masks emails, card numbers, amounts and anything you pick before
-          you share your screen. It saves the masks per site, so they are in place every time the
-          page loads.
-        </p>
       ),
     },
     {
@@ -223,7 +199,7 @@ const d: ToolPageData = {
       },
       {
         feature: "Risk on short text",
-        values: ["None", "Low with large blocks", "Higher with a light blur"],
+        values: ["Check coverage", "Lower with large blocks", "Higher with a light blur"],
       },
     ],
     note: "Rules of thumb, not guarantees: when in doubt, use a solid box.",
@@ -231,8 +207,8 @@ const d: ToolPageData = {
   faqTitle: "Screenshot redaction FAQ",
   faq: [
     [
-      "Is my screenshot uploaded when I redact it?",
-      "No. Everything happens in your browser. Shotcandy has no server to upload to.",
+      "Where is my screenshot processed?",
+      "The editor applies redactions in your browser. Saved projects can include the unredacted original.",
     ],
     [
       "Can someone undo the blur in my exported image?",
@@ -252,7 +228,7 @@ const d: ToolPageData = {
     ],
     [
       "Is it free?",
-      "Yes, with no account. A small shotcandy.app credit sits in the corner by default; switch it off in Export. Shotcandy is open source under the MIT license.",
+      "Yes. You can use the editor without an account. The optional corner credit is off by default.",
     ],
   ],
   related: [

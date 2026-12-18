@@ -9,7 +9,7 @@ import type { Size } from "../math/geometry";
 import { UI_FONT_ID, fontStack } from "./fonts";
 import { measureText } from "./measure";
 
-export const WATERMARK_TEXT = "shotcandy.app";
+export const WATERMARK_TEXT = "mock.mindholt.com";
 
 /** Type size in canvas px (scale 1): ~2.4% of the short side, kept readable and modest. */
 export function watermarkFontSize(canvas: Size): number {
@@ -53,17 +53,17 @@ export function drawWatermark(ctx: Ctx2D, canvas: Size, W: number, H: number, sc
   ctx.strokeStyle = "rgba(40, 12, 24, 0.08)";
   ctx.stroke();
 
-  // Candy dot, then the address.
+  // MindHolt Vermilion dot, then the address.
   const cx = x + padX + dot / 2;
   const cy = y + h / 2;
   ctx.beginPath();
   ctx.arc(cx, cy, dot / 2, 0, Math.PI * 2);
-  ctx.fillStyle = "#ff4f7b";
+  ctx.fillStyle = "#E84C22";
   ctx.fill();
   ctx.font = font;
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "#3a1d2b";
+  ctx.fillStyle = "#101012";
   ctx.fillText(WATERMARK_TEXT, x + padX + dot + gap, cy + px * 0.04);
   ctx.restore();
 }

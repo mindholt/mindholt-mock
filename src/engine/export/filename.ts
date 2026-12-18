@@ -30,7 +30,7 @@ export function formatFilename(pattern: string, v: FilenameVars): string {
   const date = `${v.now.getFullYear()}-${pad(v.now.getMonth() + 1)}-${pad(v.now.getDate())}`;
   const time = `${pad(v.now.getHours())}${pad(v.now.getMinutes())}${pad(v.now.getSeconds())}`;
   const tokens: Record<string, string> = {
-    name: v.name || "shotcandy",
+    name: v.name || "mindholt-mock",
     preset: v.preset ?? "custom",
     style: v.style ?? "custom",
     w: String(v.width),
@@ -44,7 +44,7 @@ export function formatFilename(pattern: string, v: FilenameVars): string {
   const raw = (pattern || DEFAULT_FILENAME_PATTERN).replace(/\{(\w+)\}/g, (m, key: string) =>
     key in tokens ? tokens[key]! : m,
   );
-  const base = sanitizeFilename(raw) || "shotcandy";
+  const base = sanitizeFilename(raw) || "mindholt-mock";
   const ext = (FILE_EXTENSIONS as Record<string, string>)[v.format] ?? v.format;
   return `${base}.${ext}`;
 }

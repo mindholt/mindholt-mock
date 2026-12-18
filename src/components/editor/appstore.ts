@@ -26,6 +26,7 @@ import {
   slideScene,
 } from "@/engine";
 import { createStore, type Store } from "@/lib/store";
+import { setStylePatch } from "@/engine/appstore/set";
 import type { EditorApp } from "./app";
 
 /** File-name slug: lower-case letters, digits and single dashes only. */
@@ -206,7 +207,7 @@ export class SetController {
   applyStyle(id: string): void {
     const st = getSetStyle(id);
     if (!st) return;
-    this.app.store.update((s) => applyStylePatch(s, st.patch, id));
+    this.app.store.update((s) => applyStylePatch(s, setStylePatch(st, this.set.sizePresetId), id));
     this.commit({ ...this.set, text: { ...this.set.text, ...st.text }, styleId: id });
     this.app.announce(`Set style: ${st.name}`);
   }
@@ -281,7 +282,7 @@ export class SetController {
   async saveSlide(i: number = this.selected, format: "png" | "jpeg" = "png"): Promise<void> {
     try {
       const { blob, name } = await this.slideFile(i, format);
-      const file = new File([blob], `shotcandy-${name}`, { type: blob.type });
+      const file = new File([blob], `mindholt-mock-${name}`, { type: blob.type });
       const nav = navigator as Navigator & {
         canShare?: (d: ShareData) => boolean;
         share?: (d: ShareData) => Promise<void>;
@@ -338,7 +339,7 @@ export class SetController {
       const pack = await import("@/engine/appstore/pack");
       const size = setCanvasSize(set);
       const folder = sanitizeFilename(
-        `shotcandy-${set.sizePresetId}${set.landscape ? "-landscape" : ""}`,
+        `mindholt-mock-${set.sizePresetId}${set.landscape ? "-landscape" : ""}`,
       );
       const files: { name: string; data: Uint8Array }[] = [];
       for (let k = 0; k < total; k++) {

@@ -308,6 +308,7 @@ export {
   STYLE_BASE,
   DEFAULT_STYLE_ID,
   getStylePreset,
+  getLookPreset,
   completeStylePatch,
   type StylePreset,
 } from "./presets/styles";

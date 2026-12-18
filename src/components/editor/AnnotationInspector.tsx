@@ -9,6 +9,7 @@ import { Slider } from "../ui/Slider";
 import { ANN_COLOURS } from "./app";
 import { useApp, useScene, useUi } from "./context";
 import { ColourButton } from "./Inspector";
+import { useZh } from "./language";
 
 const META: Record<Annotation["kind"], { name: string; icon: IconName; desc: string }> = {
   text: { name: "Text", icon: "text", desc: "Double-click to edit · drag the corner to resize" },
@@ -144,6 +145,15 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
     app.store.select(null);
     app.ui.set({ editingText: null });
   };
+  const zh = useZh();
+  const names = { select: "标注", text: "文字", arrow: "箭头", rect: "高亮", redact: "遮挡" };
+  const hints = {
+    select: "选择下方工具或已有标注",
+    text: a ? "双击编辑文字，拖动角点调整大小" : "点击画布添加文字",
+    arrow: a ? "拖动端点调整位置，中间控制点调整弧度" : "在画布上拖动以绘制箭头",
+    rect: a ? "拖动控制点调整大小，按住 Shift 绘制正方形" : "在画布上拖动以绘制高亮框",
+    redact: "拖动选区遮挡内容，隐私信息建议用纯色覆盖",
+  };
   const head = a ? { ...META[a.kind], desc: helpLine(a) } : TOOL_HINT[tool]!;
 
   return (
@@ -151,10 +161,11 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
       <section className="tray" aria-label="Annotation properties" data-testid="annotation-props">
         <div className="tray-head" style={{ marginBottom: 10 }}>
           <button type="button" className="link back" onClick={back}>
-            <Icon name="chevronLeft" size="sm" /> Style
+            <Icon name="chevronLeft" size="sm" /> {zh ? "样式" : "Style"}
           </button>
           <span className="meta">
-            {annotations.length} annotation{annotations.length === 1 ? "" : "s"}
+            {annotations.length}{" "}
+            {zh ? "个标注" : annotations.length === 1 ? "annotation" : "annotations"}
           </span>
         </div>
         <div className="ann-head">
@@ -162,8 +173,8 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
             <Icon name={head.icon} />
           </span>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <h2 className="ttl">{head.name}</h2>
-            <div className="desc">{head.desc}</div>
+            <h2 className="ttl">{zh ? names[a?.kind ?? tool] : head.name}</h2>
+            <div className="desc">{zh ? hints[a?.kind ?? tool] : head.desc}</div>
           </div>
           {a && (
             <>
@@ -183,14 +194,14 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
 
         {!a && tool !== "redact" && !quickColours && (
           <>
-            <div className="sub">Colour</div>
+            <div className="sub">{zh ? "颜色" : "Colour"}</div>
             <Colours value={annColor} onPick={(c) => app.ui.set({ annColor: c })} />
           </>
         )}
 
         {a?.kind === "text" && (
           <>
-            <div className="sub">Text</div>
+            <div className="sub">{zh ? "文字" : "Text"}</div>
             <label className="input area">
               <span className="sr-only">Text</span>
               <textarea
@@ -204,7 +215,7 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
               <>
                 {!quickColours && (
                   <>
-                    <div className="sub">Colour</div>
+                    <div className="sub">{zh ? "颜色" : "Colour"}</div>
                     <Colours
                       value={a.color}
                       onPick={(c, f) => up({ color: c }, f ? undefined : `ann:${a.id}:color`)}
@@ -215,7 +226,7 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
             )}
             <div style={{ marginTop: 12 }}>
               <Slider
-                label="Size"
+                label={zh ? "字号" : "Size"}
                 value={a.size}
                 min={12}
                 max={200}
@@ -223,7 +234,7 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
                 onChange={(v) => up({ size: v })}
               />
             </div>
-            <div className="sub">Font</div>
+            <div className="sub">{zh ? "字体" : "Font"}</div>
             <Segmented
               label="Font"
               value={a.font}
@@ -233,7 +244,7 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
               }}
               options={ANNOTATION_FONTS.map((f) => ({ value: f.id, label: f.label }))}
             />
-            <div className="sub">Align</div>
+            <div className="sub">{zh ? "对齐" : "Align"}</div>
             <Segmented
               label="Align"
               value={a.align}
@@ -245,7 +256,7 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
               ]}
             />
             <div className="toggle-row" style={{ marginTop: 8 }}>
-              <span className="label">Pill behind text</span>
+              <span className="label">{zh ? "文字底色" : "Pill behind text"}</span>
               {a.background && (
                 <ColourButton
                   value={a.background}
@@ -277,7 +288,7 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
               <>
                 {!quickColours && (
                   <>
-                    <div className="sub">Colour</div>
+                    <div className="sub">{zh ? "颜色" : "Colour"}</div>
                     <Colours
                       value={a.color}
                       onPick={(c, f) => up({ color: c }, f ? undefined : `ann:${a.id}:color`)}
@@ -288,14 +299,14 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
             )}
             <div style={{ marginTop: 12 }}>
               <Slider
-                label="Width"
+                label={zh ? "线宽" : "Width"}
                 value={a.width}
                 min={1}
                 max={24}
                 onChange={(v) => up({ width: v })}
               />
               <Slider
-                label="Curve"
+                label={zh ? "弧度" : "Curve"}
                 value={a.curve}
                 min={-1}
                 max={1}
@@ -306,16 +317,16 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
               />
             </div>
             <div className="sub" style={{ marginTop: 12 }}>
-              Head
+              {zh ? "箭头形状" : "Head"}
             </div>
             <Segmented
               label="Arrow head"
               value={a.head}
               onChange={(v) => up({ head: v })}
               options={[
-                { value: "triangle", label: "Triangle" },
-                { value: "line", label: "Line" },
-                { value: "none", label: "None" },
+                { value: "triangle", label: zh ? "三角" : "Triangle" },
+                { value: "line", label: zh ? "线条" : "Line" },
+                { value: "none", label: zh ? "无" : "None" },
               ]}
             />
           </>
@@ -323,22 +334,22 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
 
         {a?.kind === "rect" && (
           <>
-            <div className="sub">Style</div>
+            <div className="sub">{zh ? "样式" : "Style"}</div>
             <Segmented
               label="Highlight style"
               value={a.style}
               onChange={(v) => up({ style: v })}
               options={[
-                { value: "outline", label: "Outline" },
-                { value: "fill", label: "Marker" },
-                { value: "spotlight", label: "Spotlight" },
+                { value: "outline", label: zh ? "描边" : "Outline" },
+                { value: "fill", label: zh ? "荧光笔" : "Marker" },
+                { value: "spotlight", label: zh ? "聚光" : "Spotlight" },
               ]}
             />
             {a.style !== "spotlight" && (
               <>
                 {!quickColours && (
                   <>
-                    <div className="sub">Colour</div>
+                    <div className="sub">{zh ? "颜色" : "Colour"}</div>
                     <Colours
                       value={a.color}
                       onPick={(c, f) => up({ color: c }, f ? undefined : `ann:${a.id}:color`)}
@@ -350,7 +361,7 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
             <div style={{ marginTop: 12 }}>
               {a.style === "outline" && (
                 <Slider
-                  label="Width"
+                  label={zh ? "线宽" : "Width"}
                   value={a.width}
                   min={1}
                   max={24}
@@ -358,7 +369,7 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
                 />
               )}
               <Slider
-                label="Corners"
+                label={zh ? "圆角" : "Corners"}
                 value={a.radius}
                 min={0}
                 max={60}
@@ -370,20 +381,20 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
 
         {a?.kind === "redact" && (
           <>
-            <div className="sub">Mode</div>
+            <div className="sub">{zh ? "模式" : "Mode"}</div>
             <Segmented
               label="Redaction mode"
               value={a.mode}
               onChange={(v) => up({ mode: v })}
               options={[
-                { value: "blur", label: "Blur" },
-                { value: "pixelate", label: "Pixelate" },
-                { value: "solid", label: "Solid" },
+                { value: "blur", label: zh ? "模糊" : "Blur" },
+                { value: "pixelate", label: zh ? "马赛克" : "Pixelate" },
+                { value: "solid", label: zh ? "纯色" : "Solid" },
               ]}
             />
             {a.mode === "solid" ? (
               <>
-                <div className="sub">Colour</div>
+                <div className="sub">{zh ? "颜色" : "Colour"}</div>
                 <SolidColours
                   value={a.fill ?? "auto"}
                   onPick={(c, f) => up({ fill: c }, f ? undefined : `ann:${a.id}:fill`)}
@@ -392,7 +403,7 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
             ) : (
               <div style={{ marginTop: 12 }}>
                 <Slider
-                  label="Strength"
+                  label={zh ? "强度" : "Strength"}
                   value={a.strength}
                   min={2}
                   max={60}
@@ -405,7 +416,7 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
 
         {a && a.kind !== "redact" && (
           <div className="toggle-row" style={{ marginTop: 8 }}>
-            <span className="label">Moves with screenshot</span>
+            <span className="label">{zh ? "跟随截图移动" : "Moves with screenshot"}</span>
             <Switch
               checked={a.anchor === "content"}
               label="Moves with screenshot"
@@ -417,12 +428,16 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
 
       <section className="tray" aria-labelledby="t-anns">
         <div className="tray-head">
-          <h2 id="t-anns">Annotations</h2>
-          <span className="meta">{annotations.length > 1 ? "drag to reorder" : ""}</span>
+          <h2 id="t-anns">{zh ? "标注图层" : "Annotations"}</h2>
+          <span className="meta">
+            {annotations.length > 1 ? (zh ? "拖动排序" : "drag to reorder") : ""}
+          </span>
         </div>
         {annotations.length === 0 ? (
           <p className="note" style={{ marginTop: 0 }}>
-            Nothing yet. Pick a tool from the dock and draw on your screenshot.
+            {zh
+              ? "选择底部工具，在截图上添加标注。"
+              : "Nothing yet. Pick a tool from the dock and draw on your screenshot."}
           </p>
         ) : (
           <ul className="ann-list" style={{ listStyle: "none", padding: 0, margin: 0 }}>
@@ -474,7 +489,7 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
                     <span style={{ color: "var(--sc-ink-2)", display: "grid" }}>
                       <Icon name={m.icon} />
                     </span>
-                    <b style={{ fontWeight: 600 }}>{m.name}</b>
+                    <b style={{ fontWeight: 600 }}>{zh ? names[x.kind] : m.name}</b>
                     <span className="muted" style={{ fontSize: 12, marginLeft: "auto" }}>
                       {detail(x)}
                     </span>
@@ -486,7 +501,10 @@ export function AnnotationInspector({ quickColours = false }: { quickColours?: b
         )}
       </section>
       <div className="foot-note">
-        <Icon name="keyboard" size="sm" /> T text · A arrow · R box · B blur · Esc done
+        <Icon name="keyboard" size="sm" />{" "}
+        {zh
+          ? "T 文字 · A 箭头 · R 高亮 · B 遮挡 · Esc 完成"
+          : "T text · A arrow · R box · B blur · Esc done"}
       </div>
     </>
   );

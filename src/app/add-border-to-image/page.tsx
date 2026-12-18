@@ -2,11 +2,11 @@ import Link from "next/link";
 import { ToolLanding, pageMetadata, type ToolPageData } from "@/components/site/ToolLanding";
 
 const DESC =
-  "Add a white, black or coloured border to any photo or screenshot, and fit it to Instagram's square or 4:5 size without cropping. Free and private.";
+  "Add a white, black or coloured border to a photo or screenshot and fit it to a square or 4:5 canvas in your browser.";
 
 export const metadata = pageMetadata({
   path: "/add-border-to-image/",
-  title: "Add a border to an image, white or any colour · Shotcandy",
+  title: "Add a border to an image, white or any colour · MindHolt Mock",
   social: "Add a border to any image",
   description: DESC,
   image: "/og/add-border-to-image.png",
@@ -124,11 +124,11 @@ const d: ToolPageData = {
       ),
     },
     {
-      title: "Private and full quality",
+      title: "Choose an export format",
       body: (
         <p>
           The image is read and drawn in your browser at its own resolution (small images are scaled
-          up so they stay usable), and never uploaded. Export PNG for screenshots and text, JPEG for
+          up so they stay usable). Export PNG for screenshots and text, JPEG for
           photos you&apos;ll post, or WebP for the web.
         </p>
       ),
@@ -150,7 +150,7 @@ const d: ToolPageData = {
     ],
     [
       "Is it free? Is there a watermark?",
-      "It's free with no sign-up. A small shotcandy.app credit is added in the corner by default; switch it off in the Export panel and your images carry no mark.",
+      "It's free with no sign-up. The optional corner credit is off by default.",
     ],
     [
       "Can I add the same border to many images?",

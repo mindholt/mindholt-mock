@@ -1,5 +1,5 @@
 /** JSON-LD helpers: structured data that matches what the pages say. */
-import { CREATOR, GITHUB_URL, SITE_NAME, SITE_URL } from "@/config/site";
+import { MINDHOLT_HUB_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/config/site";
 import { CODE_LANGUAGES } from "@/engine/code/languages";
 import { STYLE_PRESETS } from "@/engine/presets/styles";
 
@@ -23,11 +23,9 @@ export function siteGraph() {
       {
         "@type": "Organization",
         "@id": ORG_ID,
-        name: SITE_NAME,
-        url: `${SITE_URL}/`,
-        logo: `${SITE_URL}/icons/icon-512.png`,
-        sameAs: [GITHUB_URL],
-        founder: { "@type": "Person", name: CREATOR.name, url: CREATOR.url },
+        name: "MindHolt",
+        url: MINDHOLT_HUB_URL,
+        logo: `${SITE_URL}/favicon.svg`,
       },
       {
         "@type": "WebSite",
@@ -41,15 +39,18 @@ export function siteGraph() {
         "@id": APP_ID,
         name: SITE_NAME,
         url: `${SITE_URL}/`,
-        description:
-          "Free, open-source screenshot beautifier that runs in your browser. Backgrounds, device frames, annotations, batch export, multi-screen mockups, code images, App Store sets and screen recordings. Nothing is uploaded.",
+        description: SITE_DESCRIPTION,
         applicationCategory: "DesignApplication",
         operatingSystem: "Any (web browser)",
         browserRequirements: "Requires a modern browser with JavaScript",
         isAccessibleForFree: true,
-        license: "https://opensource.org/licenses/MIT",
         image: `${SITE_URL}/og/default.png`,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+        isPartOf: {
+          "@type": "WebSite",
+          name: "MindHolt",
+          url: MINDHOLT_HUB_URL,
+        },
         featureList: [
           `${STYLE_PRESETS.length} one-click styles`,
           "Gradient, mesh, wallpaper and image backgrounds",

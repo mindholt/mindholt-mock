@@ -132,7 +132,7 @@ export async function createProjectFile(
   return {
     format: PROJECT_FORMAT,
     formatVersion: batch ? PROJECT_FORMAT_VERSION : 1,
-    app: { name: "Shotcandy", version: meta.appVersion },
+    app: { name: "MindHolt Mock", version: meta.appVersion },
     createdAt: meta.now.toISOString(),
     scene,
     ...(batch ? { batch } : {}),

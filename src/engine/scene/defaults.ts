@@ -42,7 +42,7 @@ export function createScene(overrides: Partial<Scene> = {}): Scene {
     content: { kind: "image", assetId: null },
     card: structuredCloneSafe(DEFAULT_CARD),
     annotations: [],
-    meta: { name: "shotcandy" },
+    meta: { name: "mindholt-mock" },
     ...overrides,
   };
 }

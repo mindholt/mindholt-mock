@@ -1,6 +1,6 @@
-# Shotcandy brand assets
+# MindHolt Mock brand assets
 
-Everything here is original work for Shotcandy and released under the project's MIT license.
+The current app icons, logo mark and social previews are MindHolt adaptations. The social cards use a ToolKit screenshot. See `scripts/render-mock-brand.mjs` for generation details. The notes below describe the upstream Shotcandy assets by Bilal Tahir (MIT), including historical artwork. Studio photographs have separate terms in `../SCENES.md`.
 
 ## Logo
 

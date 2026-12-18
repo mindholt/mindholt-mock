@@ -3,17 +3,16 @@ import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { SiteFooter, SiteNav } from "@/components/site/Site";
 import { Breadcrumbs, pageMetadata } from "@/components/site/ToolLanding";
-import { CHANGELOG_URL, CREATOR, GITHUB_URL, INKOUT_URL, REELBIRD_URL } from "@/config/site";
+import { LICENSES_URL, MINDHOLT_HUB_URL, SITE_DEFINITION, UPSTREAM_CREATOR, UPSTREAM_URL } from "@/config/site";
 import { STYLE_PRESETS } from "@/engine/presets/styles";
 import { CODE_LANGUAGE_COUNT, jsonLd, webPageGraph } from "@/lib/jsonld";
 
-const DESC =
-  "Shotcandy is a free, open-source screenshot and screen recording beautifier that runs in your browser. No account, no upload, no paywall.";
+const DESC = SITE_DEFINITION;
 
 export const metadata: Metadata = pageMetadata({
   path: "/about/",
-  title: "About Shotcandy: free, open-source screenshot tool",
-  social: "About Shotcandy: sweet screenshots, free forever",
+  title: "About MindHolt Mock: screenshots and device mockups",
+  social: "About MindHolt Mock: screenshot editing in your browser",
   description: DESC,
   image: "/og/about.png",
 });
@@ -41,25 +40,25 @@ const FEATURES: [string, string][] = [
   ["App Store sets", "3 to 10 slides at Apple's exact sizes, exported as a ZIP"],
   ["Post and testimonial cards", "a name, handle, avatar and your words, no third-party API"],
   ["Motion", "zoom, float, 3D sweep and more, exported as MP4, WebM or GIF"],
-  ["Every social size", "Open Graph, X, LinkedIn, Instagram, Product Hunt, App Store"],
+  ["Output presets", "Open Graph, X, LinkedIn, Instagram, Product Hunt, App Store"],
   ["Export 1× to 4×", "PNG, JPEG, WebP, MP4, WebM or GIF, or copy to clipboard"],
   ["Save your own styles", "and back up projects as a file"],
-  ["Keyboard friendly", "every control reachable, shortcuts for the rest"],
+  ["Keyboard shortcuts", "select, annotate and export"],
   ["Light and dark", "follows your system"],
 ];
 
 const FAQ: [string, string][] = [
   [
-    "Does my screenshot leave my computer?",
-    "No. Shotcandy is a static website. Your image is decoded and drawn with the canvas API inside your browser tab, and exports are generated there too. There is no server to send it to.",
+    "Where are my screenshots processed?",
+    "The editor decodes your screenshot, draws it on a canvas and generates exports in your browser. Your browser may store designs, including original media, on this device. Loading the website and its assets requires network access. Check what you share, especially when sending editable project files.",
   ],
   [
     "Can I style a screen recording?",
-    "Yes. Drop in an MP4, MOV or WebM recording (up to 10 minutes) and it gets the same backgrounds, frames, tilt and blur as a screenshot. Trim it, keep or drop the sound, add a motion, and export MP4, WebM or GIF. Like screenshots, recordings never leave your browser. If your browser can't play a file (HEVC outside Safari, for example), re-save it as H.264.",
+    "Yes. Drop in an MP4, MOV or WebM recording (up to 10 minutes). Trim it, keep or drop the sound, add motion, and export MP4, WebM or GIF. Playback and export options depend on browser codec support.",
   ],
   [
     "Can I style lots of screenshots at once?",
-    "Yes. In Screenshot mode, drop, paste or add several images, or a whole folder: up to 100 on a computer, 30 on a phone. They share one style, and the All / This image switch lets you change a single image. Export them all as a ZIP, straight into a folder in Chrome or Edge on a computer, or to the share sheet on a phone. Each file keeps its original name, and nothing is uploaded.",
+    "Yes. In Screenshot mode, add up to 100 images on a computer or 30 on a phone. Use All / This image to apply a style to the batch or adjust one image. Export as a ZIP, save to a folder in supported browsers, or use the share sheet on a phone.",
   ],
   [
     "Can I put several screenshots in one image?",
@@ -67,15 +66,15 @@ const FAQ: [string, string][] = [
   ],
   [
     "Can I use the images commercially?",
-    "Yes. Your exports are yours. The built-in wallpapers and frames are part of the project and MIT licensed.",
+    "Check the rights for each screenshot, logo, font and asset in your design. Exporting an image does not give you permission to use someone else’s material. See Licenses and notices for the terms covering the included components.",
   ],
   [
     "Is there a watermark or a paid plan?",
-    "Exports carry a small shotcandy.app credit in the corner by default. Switch it off in the Export panel, for free. No plan, no locked features.",
+    "The editor is free to use. The corner credit is off by default. You can enable it in the Export panel.",
   ],
   [
-    "How do I report a bug or suggest a style?",
-    "Open an issue on the repository. Style suggestions with a screenshot are very welcome.",
+    "Who maintains this edition?",
+    "MindHolt maintains this adaptation independently. The upstream Shotcandy project is credited below.",
   ],
 ];
 
@@ -88,27 +87,20 @@ export default function AboutPage() {
           <div>
             <Breadcrumbs trail={CRUMBS} />
             <span className="eyebrow">
-              <span className="dot">MIT</span> Free and open source
+              MindHolt Mock
             </span>
             <h1 className="h1" style={{ marginTop: 18 }}>
-              Sweet screenshots, <em>free forever.</em>
+              Studio screenshots, <em>in your browser.</em>
             </h1>
             <p className="lede" style={{ marginTop: 16, maxWidth: 500 }}>
-              Shotcandy is a free, open-source screenshot beautifier that runs in your browser. It
-              turns a plain screenshot or screen recording into a share-ready image or video in a
-              few seconds: no account, no upload, no paywall.
+              {SITE_DEFINITION}
             </p>
             <div style={{ display: "flex", gap: 10, marginTop: 28, flexWrap: "wrap" }}>
               <Link className="btn btn-primary btn-xl" href="/">
                 Open the editor
               </Link>
-              <a
-                className="btn btn-secondary btn-xl"
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Icon name="code" /> View the source
+              <a className="btn btn-secondary btn-xl" href={LICENSES_URL}>
+                <Icon name="code" /> Licenses and notices
               </a>
             </div>
           </div>
@@ -160,10 +152,9 @@ export default function AboutPage() {
               >
                 <Icon name="lock" />
               </div>
-              <h2 className="h3">Private by design</h2>
+              <h2 className="h3">Browser rendering</h2>
               <p className="body-copy">
-                Images are processed on your device with the HTML canvas. Nothing is uploaded, ever.
-                Saved styles live in your browser.
+                Your browser renders images on an HTML canvas and stores saved styles on this device.
               </p>
             </div>
             <div className="card-soft pillar">
@@ -173,10 +164,9 @@ export default function AboutPage() {
               >
                 <Icon name="heart" />
               </div>
-              <h2 className="h3">Free, really</h2>
+              <h2 className="h3">No account required</h2>
               <p className="body-copy">
-                Every feature is free: 4× export, every frame, every background. No sign-up, no
-                “Pro” badge, and the small corner credit is one click off.
+                Choose a frame and a background, then export a screenshot at up to 4× resolution.
               </p>
             </div>
             <div className="card-soft pillar">
@@ -189,97 +179,10 @@ export default function AboutPage() {
               >
                 <Icon name="code" />
               </div>
-              <h2 className="h3">Open source</h2>
+              <h2 className="h3">Built on Shotcandy</h2>
               <p className="body-copy">
-                MIT licensed. Read the code, run it yourself, fork it, or send a pull request. Built
-                with Next.js and its own canvas renderer.
+                MindHolt adapted the editor and canvas renderer from Shotcandy by {UPSTREAM_CREATOR.name}.
               </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="wrap" style={{ paddingBottom: 32 }} id="inkout">
-          <div className="promo">
-            <div style={{ position: "relative", zIndex: 1 }}>
-              <span className="eyebrow">
-                <span className="dot">
-                  <Icon name="lock" size="xs" />
-                </span>{" "}
-                From the same maker
-              </span>
-              <h2 className="h2" style={{ marginTop: 16 }}>
-                Sharing your screen live?
-              </h2>
-              <p className="body-copy" style={{ marginTop: 12, maxWidth: 480 }}>
-                Inkout is our Chrome extension that masks emails, card numbers, amounts and anything
-                you pick on a page before you share your screen, record or take a screenshot. The
-                masks are saved per site and are in place the moment the page loads.
-              </p>
-              <div style={{ display: "flex", gap: 10, marginTop: 22, flexWrap: "wrap" }}>
-                <a
-                  className="btn btn-primary btn-xl"
-                  href={INKOUT_URL}
-                  target="_blank"
-                  rel="noopener"
-                  data-umami-event="inkout-click"
-                  data-umami-event-from="about"
-                >
-                  <Icon name="lock" /> Add Inkout to Chrome
-                </a>
-              </div>
-            </div>
-            <div className="jar-illo">
-              <img
-                src="/inkout-icon.png"
-                alt=""
-                width={128}
-                height={128}
-                loading="lazy"
-                style={{ width: 128, height: 128 }}
-              />
-            </div>
-          </div>
-        </section>
-
-        <section className="wrap mac-only" style={{ paddingBottom: 72 }} id="reelbird">
-          <div className="promo">
-            <div style={{ position: "relative", zIndex: 1 }}>
-              <span className="eyebrow">
-                <span className="dot">
-                  <Icon name="film" size="xs" />
-                </span>{" "}
-                From the same maker
-              </span>
-              <h2 className="h2" style={{ marginTop: 16 }}>
-                Need the recording first?
-              </h2>
-              <p className="body-copy" style={{ marginTop: 12, maxWidth: 480 }}>
-                Reelbird is a free, open-source screen recorder for macOS. Stop recording and a
-                share link is already on your clipboard. Then bring the clip here to style it.
-              </p>
-              <div style={{ display: "flex", gap: 10, marginTop: 22, flexWrap: "wrap" }}>
-                <a
-                  className="btn btn-primary btn-xl"
-                  href={REELBIRD_URL}
-                  target="_blank"
-                  rel="noopener"
-                  data-umami-event="reelbird-click"
-                  data-umami-event-from="about"
-                >
-                  <Icon name="film" /> Get Reelbird
-                </a>
-                <a
-                  className="btn btn-secondary btn-xl"
-                  href={GITHUB_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Star Shotcandy on GitHub
-                </a>
-              </div>
-            </div>
-            <div className="jar-illo">
-              <img src="/reelbird-icon.png" alt="" width={220} height={220} loading="lazy" />
             </div>
           </div>
         </section>
@@ -289,8 +192,7 @@ export default function AboutPage() {
             <div>
               <h2 className="h2">What’s inside</h2>
               <p className="body-copy" style={{ marginTop: 12 }}>
-                Everything you need to make a screenshot or recording look good, and nothing you
-                have to pay for.
+                Tools for preparing product screenshots and screen recordings.
               </p>
             </div>
             <ul className="feature-list">
@@ -309,7 +211,7 @@ export default function AboutPage() {
         <section className="section">
           <div className="wrap split-2">
             <div>
-              <h2 className="h2">Questions about Shotcandy</h2>
+              <h2 className="h2">Questions about MindHolt Mock</h2>
             </div>
             <div className="faq">
               {FAQ.map(([q, a], i) => (
@@ -326,34 +228,27 @@ export default function AboutPage() {
 
         <section className="section alt">
           <div className="wrap split-2 tight">
-            <h2 className="h2">Who makes it</h2>
+            <h2 className="h2">Licenses &amp; attribution</h2>
             <div className="prose">
               <p>
-                Shotcandy is made by{" "}
-                <a href={CREATOR.url} target="_blank" rel="noreferrer">
-                  {CREATOR.name}
-                </a>{" "}
-                and maintained in the open on{" "}
-                <a href={GITHUB_URL} target="_blank" rel="noreferrer">
-                  GitHub
-                </a>
-                , where issues, style ideas and pull requests are welcome.
+                MindHolt Mock is part of{" "}
+                <a href={MINDHOLT_HUB_URL} target="_blank" rel="noopener noreferrer">
+                  MindHolt Studio
+                </a>. MindHolt maintains its own changes and branding independently.
               </p>
               <p>
-                What changed and when is in the{" "}
-                <a href={CHANGELOG_URL} target="_blank" rel="noreferrer">
-                  changelog
-                </a>
-                . The latest version added batches of up to 100 screenshots and multi-screen
-                designs.
+                It is built upon the open-source{" "}
+                <a href={UPSTREAM_URL} target="_blank" rel="noopener noreferrer">
+                  Shotcandy
+                </a>{" "}
+                project by {UPSTREAM_CREATOR.name}. The MIT license covers the upstream material.
+                Third-party components retain their own terms. See{" "}
+                <a href={LICENSES_URL}>licenses, copyright notices and source information</a>.
               </p>
               <h3>How it compares</h3>
               <p>
-                There are good paid and free tools in this space. Shotcandy&apos;s differences are
-                that everything is free, nothing is uploaded, and the code is MIT licensed. If you
-                need 3D device scenes or screen capture built in, another tool may suit you better;
-                the <Link href="/alternatives/">alternatives page</Link> compares them fairly. Every
-                tool Shotcandy has is listed on the <Link href="/tools/">tools page</Link>.
+                Compare options on the <Link href="/alternatives/">alternatives page</Link>, or browse
+                every feature on the <Link href="/tools/">tools page</Link>.
               </p>
             </div>
           </div>
@@ -373,12 +268,22 @@ export default function AboutPage() {
                 </td>
               </tr>
               <tr>
+                <th scope="row">Upstream</th>
+                <td>
+                  Based on{" "}
+                  <a href={UPSTREAM_URL} target="_blank" rel="noopener noreferrer">
+                    btahir/shotcandy
+                  </a>{" "}
+                  (Copyright © 2026 Bilal Tahir, MIT License)
+                </td>
+              </tr>
+              <tr>
                 <th scope="row">Wallpapers</th>
-                <td>Generated for Shotcandy and released under MIT with the project</td>
+                <td>From the Shotcandy asset collection (MIT)</td>
               </tr>
               <tr>
                 <th scope="row">Frames</th>
-                <td>Our own vector drawings; not affiliated with any device maker</td>
+                <td>Vector artwork from Shotcandy. Device names identify compatible designs only.</td>
               </tr>
               <tr>
                 <th scope="row">Video</th>
@@ -386,7 +291,7 @@ export default function AboutPage() {
               </tr>
               <tr>
                 <th scope="row">Sample screenshots</th>
-                <td>Fictional apps built in HTML for demos</td>
+                <td>Includes fictional app demos from Shotcandy</td>
               </tr>
             </tbody>
           </table>
@@ -400,7 +305,7 @@ export default function AboutPage() {
             webPageGraph({
               path: "/about/",
               type: "AboutPage",
-              name: "About Shotcandy",
+              name: "About MindHolt Mock",
               description: DESC,
               crumbs: CRUMBS,
             }),

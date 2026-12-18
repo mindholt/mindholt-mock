@@ -5,7 +5,7 @@ import { LAYOUTS } from "@/engine/scene/layouts";
 import { editorUrl } from "@/lib/handoff";
 
 const DESC =
-  "Put 2 to 6 screenshots in one image: side by side, overlap, hero, cascade, fan or grid, with frames and backgrounds. Free, no sign-up, nothing uploaded.";
+  "Arrange 2 to 6 screenshots in one image with frames and backgrounds. Choose side by side, overlap, hero, cascade, fan or grid. No sign-up required.";
 
 export const metadata = pageMetadata({
   path: "/screenshot-mockup/",
@@ -77,7 +77,7 @@ const d: ToolPageData = {
     note: `${range(l.minCount, l.maxCount)} screens`,
     width: 720,
     height: 540,
-    alt: `${l.label} layout: ${l.description.toLowerCase().replace(/\.$/, "")}, styled with ${WHEN[l.id]?.[0] ?? "a Shotcandy style"}`,
+    alt: `${l.label} layout: ${l.description.toLowerCase().replace(/\.$/, "")}, styled with ${WHEN[l.id]?.[0] ?? "a MindHolt Mock style"}`,
     link: { label: `Open with ${l.label}`, href: editorUrl({ layout: l.id as never }) },
   })),
   uses: {
@@ -162,17 +162,9 @@ const d: ToolPageData = {
         feature: "Desktop and web screenshots",
         values: ["Yes, with window and browser frames", "Yes", "Yes", "Yes"],
       },
-      {
-        feature: "Image stays on your device",
-        values: ["Yes", "Yes, it says so", "Yes, it says so", "Not listed"],
-      },
-      {
-        feature: "Open source",
-        values: ["Yes, MIT", "Yes, Apache 2.0", "Free features only", "No"],
-      },
     ],
     checked: COMPARE_CHECKED,
-    note: "Previewed and Screenshot Studio also offer 3D device scenes, which Shotcandy doesn't.",
+    note: "Previewed and Screenshot Studio also offer 3D device scenes, which MindHolt Mock doesn't.",
   },
   faqTitle: "Multi-screen mockup FAQ",
   faq: [
@@ -193,8 +185,8 @@ const d: ToolPageData = {
       "Not yet. Screen recordings, code images and post cards always show as a single screen.",
     ],
     [
-      "Is it free, and is anything uploaded?",
-      "It's free (the small corner credit is one click off), and nothing is uploaded: the layout is drawn in your browser.",
+      "Is it free, and where is the layout rendered?",
+      "It's free. The editor draws the layout in your browser. The corner credit is optional.",
     ],
     [
       "Can I go back to one screenshot?",

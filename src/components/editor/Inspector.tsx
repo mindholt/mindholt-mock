@@ -20,8 +20,9 @@ import {
   layoutScene,
   resolveFrame,
 } from "@/engine";
-import { INKOUT_URL, SPONSOR_URL } from "@/config/site";
+import { LICENSES_URL, MINDHOLT_HUB_URL, UPSTREAM_URL } from "@/config/site";
 import { fillToCss } from "@/lib/fill-css";
+import { StudioScenes } from "./StudioScenes";
 import { Icon, type IconName } from "../icons";
 import { ColorPicker } from "../ui/ColorPicker";
 import { Popover, Segmented, Switch, focusNextFrame } from "../ui/controls";
@@ -38,8 +39,11 @@ import { CardTray, PostStylesTray, PostTray } from "./PostInspector";
 import { HeadlineTray, SetStylesTray, SetTray, SlideTray } from "./AppStoreInspector";
 import { BatchScope, OverrideDot, OverrideReset } from "./BatchScope";
 import { ScreensTray } from "./ScreensTray";
+import { useZh } from "./language";
+import { onInspectorJump } from "./inspector-navigation-events";
+import "./inspector-navigation.css";
 
-const DEFAULT_ROW = ["sherbet", "mint-julep", "grape-soda", "paper", "midnight", "satin"];
+const DEFAULT_ROW = ["paper", "midnight", "satin", "mint-julep", "sherbet", "grape-soda"];
 
 // ---------------------------------------------------------------------------
 // Styles
@@ -59,6 +63,7 @@ export function useStyleRow(max = 6) {
 
 export const StylesTray = memo(function StylesTray() {
   const app = useApp();
+  const zh = useZh();
   const { row, current } = useStyleRow();
   const custom = useUi((s) => s.customPresets);
   const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -73,16 +78,21 @@ export const StylesTray = memo(function StylesTray() {
   return (
     <section className="tray" aria-labelledby="t-styles" data-testid="styles-tray">
       <div className="tray-head">
-        <h2 id="t-styles">Styles</h2>
+        <h2 id="t-styles">{zh ? "样式" : "Styles"}</h2>
         <span className="head-links">
           <button
             type="button"
             className="link quiet"
-            title="Candy Shuffle: re-roll style, background, tilt and frame together (S)"
+            title={
+              zh
+                ? "随机更换样式、背景、角度与画框 (S)"
+                : "Shuffle style, background, tilt and frame (S)"
+            }
             data-testid="shuffle"
             onClick={() => app.shuffle()}
           >
-            <Icon name="shuffle" size="xs" /> Shuffle <span className="kbd">S</span>
+            <Icon name="shuffle" size="xs" /> {zh ? "随机" : "Shuffle"}{" "}
+            <span className="kbd">S</span>
           </button>
           <button
             type="button"
@@ -93,7 +103,7 @@ export const StylesTray = memo(function StylesTray() {
               app.ui.set({ modal: "gallery" });
             }}
           >
-            All styles <span className="kbd">G</span>
+            {zh ? "全部样式" : "All styles"} <span className="kbd">G</span>
           </button>
         </span>
       </div>
@@ -110,11 +120,11 @@ export const StylesTray = memo(function StylesTray() {
               type="button"
               className={`preset${current === id ? " on" : ""}`}
               aria-pressed={current === id}
-              aria-label={`${name} style (${i + 1})`}
+              aria-label={zh ? `样式 ${name}（${i + 1}）` : `${name} style (${i + 1})`}
               title={name}
               onClick={() => {
                 app.applyStyle(id);
-                app.announce(`Style: ${name}`);
+                app.announce(zh ? `已应用样式 ${name}` : `Style: ${name}`);
               }}
             >
               <div className="thumb">
@@ -181,14 +191,17 @@ function tabFor(fill: BackgroundFill): BgTab {
   }
 }
 
-function bgName(fill: BackgroundFill): string {
-  if (fill.kind === "auto") return "From your shot";
-  if (fill.kind === "none") return "Transparent";
+function bgName(fill: BackgroundFill, zh: boolean): string {
+  if (fill.kind === "auto") return zh ? "截图取色" : "From your shot";
+  if (fill.kind === "none") return zh ? "透明" : "Transparent";
   const p = presetFor(fill);
   if (p) return p.label;
-  if (fill.kind === "image") return "Your image";
+  if (fill.kind === "image") {
+    if (fill.assetId.startsWith("builtin:studio-")) return zh ? "场景背景" : "Studio scene";
+    return zh ? "自选图片" : "Your image";
+  }
   if (fill.kind === "solid") return fill.color.toUpperCase();
-  return "Custom";
+  return zh ? "自定义" : "Custom";
 }
 
 function Swatch({
@@ -287,6 +300,7 @@ export function ColourButton({
 
 export const BackgroundTray = memo(function BackgroundTray({ bare = false }: { bare?: boolean }) {
   const app = useApp();
+  const zh = useZh();
   const fill = useScene((s) => s.scene.background.fill);
   const grain = useScene((s) => s.scene.background.grain.amount);
   const contentId = useScene((s) =>
@@ -341,9 +355,9 @@ export const BackgroundTray = memo(function BackgroundTray({ bare = false }: { b
           : [];
 
   const autoStyles = [
-    { style: "mesh" as const, label: "Mesh from your shot" },
-    { style: "linear" as const, label: "Gradient from your shot" },
-    { style: "soft" as const, label: "Soft colour from your shot" },
+    { style: "mesh" as const, label: zh ? "截图网格渐变" : "Mesh from your shot" },
+    { style: "linear" as const, label: zh ? "截图线性渐变" : "Gradient from your shot" },
+    { style: "soft" as const, label: zh ? "截图柔和配色" : "Soft colour from your shot" },
   ];
   const dots = palette
     ? [...palette.swatches]
@@ -381,8 +395,8 @@ export const BackgroundTray = memo(function BackgroundTray({ bare = false }: { b
       } catch {
         app.toast({
           kind: "error",
-          title: "Couldn't use that image",
-          detail: "Try PNG, JPEG or WebP.",
+          title: zh ? "无法使用该图片" : "Couldn't use that image",
+          detail: zh ? "请使用 PNG、JPEG 或 WebP 图片。" : "Try PNG, JPEG or WebP.",
           prose: true,
         });
       }
@@ -393,11 +407,11 @@ export const BackgroundTray = memo(function BackgroundTray({ bare = false }: { b
       {!bare && (
         <div className="tray-head">
           <h2 id="t-bg">
-            Background
+            {zh ? "背景" : "Background"}
             <OverrideDot group="background" />
           </h2>
           <OverrideReset group="background">
-            <span className="meta">{bgName(fill)}</span>
+            <span className="meta">{bgName(fill, zh)}</span>
           </OverrideReset>
         </div>
       )}
@@ -408,8 +422,16 @@ export const BackgroundTray = memo(function BackgroundTray({ bare = false }: { b
           ))}
         </div>
         <div className="txt">
-          From your shot
-          <small>{hasContent && palette ? "3 colours picked" : "Paste an image to unlock"}</small>
+          {zh ? "从截图取色" : "From your shot"}
+          <small>
+            {hasContent && palette
+              ? zh
+                ? `提取了 ${dots.length} 种颜色`
+                : `${dots.length} colours picked`
+              : zh
+                ? "请先导入图片"
+                : "Paste an image to unlock"}
+          </small>
         </div>
         {hasContent && palette && (
           <div className="sws">
@@ -419,7 +441,11 @@ export const BackgroundTray = memo(function BackgroundTray({ bare = false }: { b
                 <Swatch
                   key={a.style}
                   fill={{ kind: "auto", style: a.style, variant: on ? fill.variant : 0 }}
-                  label={on ? `${a.label} (click again for another mix)` : a.label}
+                  label={
+                    on
+                      ? `${a.label}${zh ? "（再次点击换一组）" : " (click again for another mix)"}`
+                      : a.label
+                  }
                   on={on}
                   palette={palette}
                   onClick={() =>
@@ -439,20 +465,20 @@ export const BackgroundTray = memo(function BackgroundTray({ bare = false }: { b
         )}
       </div>
       <Segmented<BgTab>
-        label="Background type"
+        label={zh ? "背景类型" : "Background type"}
         role="tablist"
         value={tab}
         onChange={setTab}
         style={{ marginBottom: 12 }}
         options={[
-          { value: "gradient", label: "Gradient" },
-          { value: "mesh", label: "Mesh" },
-          { value: "solid", label: "Solid" },
-          { value: "image", label: "Image" },
+          { value: "gradient", label: zh ? "渐变" : "Gradient" },
+          { value: "mesh", label: zh ? "网格" : "Mesh" },
+          { value: "solid", label: zh ? "纯色" : "Solid" },
+          { value: "image", label: zh ? "图片" : "Image" },
         ]}
       />
       {tab !== "image" ? (
-        <div className="swatches" role="group" aria-label={`${tab} backgrounds`}>
+        <div className="swatches" role="group" aria-label={zh ? "背景色板" : `${tab} backgrounds`}>
           {list.map((b) => (
             <Swatch
               key={b.id}
@@ -471,14 +497,14 @@ export const BackgroundTray = memo(function BackgroundTray({ bare = false }: { b
             <>
               <Swatch
                 fill={{ kind: "none" }}
-                label="Transparent"
+                label={zh ? "透明" : "Transparent"}
                 on={fill.kind === "none"}
                 onClick={() => setFill({ kind: "none" })}
               />
               <ColourButton
                 className={`sw add rainbow${fill.kind === "solid" && !presetFor(fill) ? " on" : ""}`}
                 value={fill.kind === "solid" ? fill.color : "#ff8fab"}
-                label="Custom colour"
+                label={zh ? "自定义颜色" : "Custom colour"}
                 onChange={(c) =>
                   app.store.update(
                     (s) => ({
@@ -493,7 +519,7 @@ export const BackgroundTray = memo(function BackgroundTray({ bare = false }: { b
           )}
         </div>
       ) : (
-        <div className="wall-grid" role="group" aria-label="Wallpapers">
+        <div className="wall-grid" role="group" aria-label={zh ? "背景图片" : "Wallpapers"}>
           {WALLPAPER_PRESETS.map((w) => {
             const id = w.fill.kind === "image" ? w.fill.assetId.slice(8) : "";
             const on =
@@ -521,7 +547,7 @@ export const BackgroundTray = memo(function BackgroundTray({ bare = false }: { b
           <button type="button" className="wall upload" onClick={uploadBg}>
             <span style={{ display: "grid", placeItems: "center", gap: 2 }}>
               <Icon name="upload" size="sm" />
-              Upload
+              {zh ? "上传" : "Upload"}
             </span>
           </button>
         </div>
@@ -532,7 +558,7 @@ export const BackgroundTray = memo(function BackgroundTray({ bare = false }: { b
       >
         {tab === "gradient" && list.length <= FEATURED.length ? (
           <button type="button" className="link quiet" onClick={() => setAllGradients(true)}>
-            More gradients
+            {zh ? "更多渐变" : "More gradients"}
           </button>
         ) : (
           <span />
@@ -547,11 +573,19 @@ export const BackgroundTray = memo(function BackgroundTray({ bare = false }: { b
             <Icon name="sliders" size="xs" />{" "}
             {gradientish
               ? adjust
-                ? "Done editing"
-                : "Edit gradient"
+                ? zh
+                  ? "完成编辑"
+                  : "Done editing"
+                : zh
+                  ? "编辑渐变"
+                  : "Edit gradient"
               : adjust
-                ? "Hide adjustments"
-                : "Adjust"}
+                ? zh
+                  ? "收起调整"
+                  : "Hide adjustments"
+                : zh
+                  ? "调整"
+                  : "Adjust"}
           </button>
         )}
       </div>
@@ -567,24 +601,37 @@ export const BackgroundTray = memo(function BackgroundTray({ bare = false }: { b
 
 function ImageDetails({ fill }: { fill: Extract<BackgroundFill, { kind: "image" }> }) {
   const app = useApp();
+  const zh = useZh();
   return (
     <div style={{ marginTop: 10 }}>
       <Slider
-        label="Blur"
+        label={zh ? "背景模糊" : "Blur"}
         value={fill.blur}
         min={0}
         max={80}
         onChange={(v) => app.set(["background", "fill", "blur"], v)}
       />
       <Slider
-        label="Tint"
+        label={zh ? "明暗" : "Tint"}
         value={fill.tint}
         min={-1}
         max={1}
         step={0.05}
         centered
         format={(v) => (v === 0 ? "0" : v > 0 ? `+${v.toFixed(2)}` : v.toFixed(2))}
-        valueText={(v) => (v < 0 ? "darker" : v > 0 ? "lighter" : "none")}
+        valueText={(v) =>
+          zh
+            ? v < 0
+              ? "加深"
+              : v > 0
+                ? "提亮"
+                : "无"
+            : v < 0
+              ? "darker"
+              : v > 0
+                ? "lighter"
+                : "none"
+        }
         onChange={(v) => app.set(["background", "fill", "tint"], v)}
       />
     </div>
@@ -593,12 +640,13 @@ function ImageDetails({ fill }: { fill: Extract<BackgroundFill, { kind: "image" 
 
 function BackgroundDetails({ fill, grain }: { fill: BackgroundFill; grain: number }) {
   const app = useApp();
+  const zh = useZh();
   const set = (path: (string | number)[], v: unknown, key?: string) => app.set(path, v, key);
   return (
     <div style={{ marginTop: 10 }}>
       {fill.kind !== "none" && (
         <Slider
-          label="Grain"
+          label={zh ? "颗粒" : "Grain"}
           value={Math.round(grain * 100)}
           min={0}
           max={100}
@@ -657,11 +705,14 @@ const ANCHOR_GRID: CanvasAnchor[] = [
   "bottom",
   "bottom-right",
 ];
-const anchorName = (a: CanvasAnchor) => (a === "center" ? "Centre" : a.replace("-", " "));
+const anchorLabels = ["左上", "顶部", "右上", "左侧", "居中", "右侧", "左下", "底部", "右下"];
 
 /** Fit (fixed and ratio sizes), a 3x3 position grid and how far the card bleeds off the edge. */
 export function PositionControls() {
   const app = useApp();
+  const zh = useZh();
+  const anchorName = (a: CanvasAnchor) =>
+    zh ? anchorLabels[ANCHOR_GRID.indexOf(a)] : a === "center" ? "Centre" : a.replace("-", " ");
   const canvas = useScene((s) => s.scene.canvas);
   const anchor = canvas.anchor ?? "center";
   const bleed = canvas.bleed ?? 0;
@@ -677,7 +728,7 @@ export function PositionControls() {
     const next = ANCHOR_GRID[i + d];
     if (!next) return;
     app.set(["canvas", "anchor"], next);
-    app.announce(`Position: ${anchorName(next)}`);
+    app.announce(`${zh ? "位置" : "Position"}: ${anchorName(next)}`);
     // React clears currentTarget once the handler returns: keep the grid for the next frame.
     const grid = e.currentTarget;
     focusNextFrame(() => grid.querySelector<HTMLButtonElement>(`[data-anchor="${next}"]`));
@@ -685,10 +736,15 @@ export function PositionControls() {
   return (
     <div className="position" data-testid="position">
       <div className="sub" style={{ marginTop: 14 }}>
-        Position
+        {zh ? "位置" : "Position"}
       </div>
       <div className="position-row">
-        <div className="pos-grid" role="radiogroup" aria-label="Position" onKeyDown={onGridKey}>
+        <div
+          className="pos-grid"
+          role="radiogroup"
+          aria-label={zh ? "位置" : "Position"}
+          onKeyDown={onGridKey}
+        >
           {ANCHOR_GRID.map((a) => (
             <button
               key={a}
@@ -709,40 +765,70 @@ export function PositionControls() {
         <div className="position-side">
           {sized ? (
             <>
-              <span className="side-label">Fit</span>
+              <span className="side-label">{zh ? "适配" : "Fit"}</span>
               <Segmented
-                label="Fit"
+                label={zh ? "适配" : "Fit"}
                 value={canvas.fit ?? "auto"}
                 onChange={(v) => app.set(["canvas", "fit"], v)}
                 options={[
-                  { value: "auto", label: "Smart", title: "Fills empty bands by growing the card" },
-                  { value: "contain", label: "Contain", title: "Always fully visible" },
-                  { value: "fill", label: "Fill", title: "Fills the canvas, bleeding the rest" },
+                  {
+                    value: "auto",
+                    label: zh ? "智能" : "Smart",
+                    title: zh ? "放大画面以减少留白" : "Fills empty bands by growing the card",
+                  },
+                  {
+                    value: "contain",
+                    label: zh ? "完整" : "Contain",
+                    title: zh ? "完整显示图片" : "Always fully visible",
+                  },
+                  {
+                    value: "fill",
+                    label: zh ? "填满" : "Fill",
+                    title: zh ? "填满画布，裁去超出的部分" : "Fills the canvas, bleeding the rest",
+                  },
                 ]}
               />
             </>
           ) : (
             <p className="side-note">
               {anchor === "center"
-                ? "Pick an edge to let the card run off it."
-                : `Anchored ${anchorName(anchor)}.`}
+                ? zh
+                  ? "选择边缘位置后可调整出界比例。"
+                  : "Pick an edge to let the card run off it."
+                : zh
+                  ? `已定位至${anchorName(anchor)}`
+                  : `Anchored ${anchorName(anchor)}.`}
             </p>
           )}
         </div>
       </div>
       <Slider
-        label="Bleed"
+        label={zh ? "出界比例" : "Bleed"}
         value={Math.round(bleed * 100)}
         min={0}
         max={60}
         disabled={anchor === "center"}
-        stops={[{ value: 0 }, { value: 20, label: "Peek" }, { value: 40, label: "Deep" }]}
+        stops={[
+          { value: 0 },
+          { value: 20, label: zh ? "少量" : "Peek" },
+          { value: 40, label: zh ? "较多" : "Deep" },
+        ]}
         format={(v) => `${Math.round(v)}%`}
-        valueText={(v) => (v === 0 ? "no bleed" : `${Math.round(v)} percent off the edge`)}
+        valueText={(v) =>
+          zh
+            ? `出界 ${Math.round(v)}%`
+            : v === 0
+              ? "no bleed"
+              : `${Math.round(v)} percent off the edge`
+        }
         onChange={(v) => app.set(["canvas", "bleed"], v / 100)}
       />
       {anchor === "center" && sized && (
-        <p className="note">Bleed runs the card off the edge opposite its position.</p>
+        <p className="note">
+          {zh
+            ? "画面会从所选位置的对侧伸出画布。"
+            : "Bleed runs the card off the edge opposite its position."}
+        </p>
       )}
     </div>
   );
@@ -754,41 +840,46 @@ export function PositionControls() {
  */
 export function CaptionControls() {
   const app = useApp();
+  const zh = useZh();
   const cap = useScene((s) => s.scene.caption);
   const on = !!cap?.enabled;
   return (
     <div className="caption-controls" data-testid="caption-controls">
       <div className="toggle-row">
         <span className="label">
-          Caption
-          <small>A headline above the screenshot. Click it on the canvas to edit.</small>
+          {zh ? "画面标题" : "Caption"}
+          <small>
+            {zh
+              ? "在截图上方添加标题，可在画布上点击编辑。"
+              : "A headline above the screenshot. Click it on the canvas to edit."}
+          </small>
         </span>
         <Switch
           checked={on}
-          label="Caption"
+          label={zh ? "画面标题" : "Caption"}
           onChange={(v) => {
             app.setCaption({ enabled: v });
-            app.announce(v ? "Caption on" : "Caption off");
+            app.announce(zh ? (v ? "已显示标题" : "已隐藏标题") : v ? "Caption on" : "Caption off");
           }}
         />
       </div>
       {on && cap && (
         <div className="caption-fields">
           <label className="input">
-            <span className="sr-only">Caption headline</span>
+            <span className="sr-only">{zh ? "主标题" : "Caption headline"}</span>
             <input
               value={cap.headline}
-              placeholder="Headline"
+              placeholder={zh ? "主标题" : "Headline"}
               data-testid="caption-headline"
               onChange={(e) => app.setCaption({ headline: e.target.value }, "caption:headline")}
               onKeyDown={(e) => e.stopPropagation()}
             />
           </label>
           <label className="input">
-            <span className="sr-only">Caption subhead</span>
+            <span className="sr-only">{zh ? "副标题" : "Caption subhead"}</span>
             <input
               value={cap.subhead}
-              placeholder="Subhead (optional)"
+              placeholder={zh ? "副标题（选填）" : "Subhead (optional)"}
               data-testid="caption-subhead"
               onChange={(e) => app.setCaption({ subhead: e.target.value }, "caption:subhead")}
               onKeyDown={(e) => e.stopPropagation()}
@@ -796,16 +887,16 @@ export function CaptionControls() {
           </label>
           <div className="caption-row">
             <Segmented
-              label="Caption font"
+              label={zh ? "标题字体" : "Caption font"}
               value={cap.font}
               onChange={(font) => app.setCaption({ font })}
               options={[
-                { value: "display", label: "Display" },
-                { value: "sans", label: "Sans" },
+                { value: "display", label: zh ? "展示体" : "Display" },
+                { value: "sans", label: zh ? "无衬线" : "Sans" },
               ]}
             />
             <Segmented
-              label="Caption alignment"
+              label={zh ? "标题对齐" : "Caption alignment"}
               value={cap.align}
               onChange={(align) => app.setCaption({ align })}
               options={[
@@ -813,25 +904,25 @@ export function CaptionControls() {
                   value: "center",
                   label: "",
                   icon: <Icon name="alignCenter" size="sm" />,
-                  title: "Centre",
+                  title: zh ? "居中" : "Centre",
                 },
                 {
                   value: "left",
                   label: "",
                   icon: <Icon name="alignLeft" size="sm" />,
-                  title: "Left",
+                  title: zh ? "左对齐" : "Left",
                 },
               ]}
             />
             <ColourButton
               className={`colour-dot${cap.color === "auto" ? " auto" : ""}`}
               value={cap.color === "auto" ? "#2a1f1a" : cap.color}
-              label="Caption colour"
+              label={zh ? "标题颜色" : "Caption colour"}
               onChange={(c) => app.setCaption({ color: c }, "caption:color")}
             />
           </div>
           <Slider
-            label="Text size"
+            label={zh ? "文字大小" : "Text size"}
             value={Math.round(cap.size * 100)}
             min={70}
             max={140}
@@ -845,7 +936,7 @@ export function CaptionControls() {
               className="link quiet"
               onClick={() => app.setCaption({ color: "auto" })}
             >
-              Match the background
+              {zh ? "匹配背景" : "Match the background"}
             </button>
           )}
         </div>
@@ -856,6 +947,7 @@ export function CaptionControls() {
 
 export const LayoutTray = memo(function LayoutTray({ bare = false }: { bare?: boolean }) {
   const app = useApp();
+  const zh = useZh();
   const padding = useScene((s) => s.scene.canvas.padding);
   const isImage = useScene((s) => s.scene.content.kind === "image");
   const mode = useUi((s) => s.mode);
@@ -893,7 +985,7 @@ export const LayoutTray = memo(function LayoutTray({ bare = false }: { bare?: bo
         transform: { ...s.card.transform, ...patch.card?.transform },
       },
     }));
-    app.announce(`Layout reset to ${styleName(style, custom)}`);
+    app.announce(`${zh ? "布局已重置为" : "Layout reset to"} ${styleName(style, custom)}`);
   };
 
   const setTiltPreset = (x: number, y: number, z: number) =>
@@ -907,43 +999,56 @@ export const LayoutTray = memo(function LayoutTray({ bare = false }: { bare?: bo
       {!bare && (
         <div className="tray-head">
           <h2 id="t-layout">
-            Layout
+            {zh ? "布局" : "Layout"}
             <OverrideDot group="layout" />
           </h2>
           <OverrideReset group="layout">
             <button type="button" className="link quiet" onClick={reset}>
-              Reset
+              {zh ? "重置" : "Reset"}
             </button>
           </OverrideReset>
         </div>
       )}
       <Slider
-        label="Padding"
+        label={zh ? "留白" : "Padding"}
         value={padding}
         min={0}
         max={160}
         typedMax={400}
         stops={PAD_STOPS}
-        valueText={(v) => `${Math.round(v)}, ${padName(v)}`}
+        valueText={(v) => (zh ? `留白 ${Math.round(v)}` : `${Math.round(v)}, ${padName(v)}`)}
         onChange={(v) => app.set(["canvas", "padding"], v)}
       />
       <Slider
-        label="Corners"
+        label={zh ? "圆角" : "Corners"}
         value={card.radius}
         min={0}
         max={48}
         typedMax={200}
-        stops={RADIUS_STOPS}
+        stops={
+          zh
+            ? [
+                { value: 0 },
+                { value: 12, label: "微圆" },
+                { value: 24, label: "圆润" },
+                { value: 48 },
+              ]
+            : RADIUS_STOPS
+        }
         disabled={!usesRadius}
         onChange={(v) => app.set(["card", "radius"], v)}
       />
-      {!usesRadius && <p className="note">Corners are set by the device frame.</p>}
+      {!usesRadius && (
+        <p className="note">
+          {zh ? "圆角由设备外框决定。" : "Corners are set by the device frame."}
+        </p>
+      )}
       {isImage && <PositionControls />}
       {isImage && mode === "screenshot" && <CaptionControls />}
       <div className="sub" style={{ marginTop: 14 }}>
-        Shadow
+        {zh ? "阴影" : "Shadow"}
       </div>
-      <div className="opts" role="radiogroup" aria-label="Shadow">
+      <div className="opts" role="radiogroup" aria-label={zh ? "阴影" : "Shadow"}>
         {SHADOWS.map((s) => {
           const on = card.shadow.preset === s.id || (s.id === "none" && card.shadow.strength === 0);
           return (
@@ -969,14 +1074,23 @@ export const LayoutTray = memo(function LayoutTray({ bare = false }: { bare?: bo
               }
             >
               <Icon name={s.icon} />
-              {s.label}
+              {zh
+                ? ({
+                    none: "无",
+                    soft: "柔和",
+                    float: "悬浮",
+                    deep: "深邃",
+                    solid: "硬影",
+                    glow: "光晕",
+                  }[s.id] ?? s.label)
+                : s.label}
             </button>
           );
         })}
       </div>
       <div style={{ marginTop: 6 }}>
         <Slider
-          label="Strength"
+          label={zh ? "强度" : "Strength"}
           value={strength}
           min={0}
           max={100}
@@ -986,23 +1100,23 @@ export const LayoutTray = memo(function LayoutTray({ bare = false }: { bare?: bo
       </div>
       <div className="toggle-row">
         <span className="label" id="lbl-border">
-          Border
+          {zh ? "描边" : "Border"}
         </span>
         <ColourButton
           value={card.border.color}
           alpha
-          label="Border colour"
+          label={zh ? "描边颜色" : "Border colour"}
           onChange={(c) => app.set(["card", "border", "color"], c, "border-color")}
         />
         <Switch
           checked={card.border.width > 0}
-          label="Border"
+          label={zh ? "描边" : "Border"}
           onChange={(v) => app.set(["card", "border", "width"], v ? 10 : 0)}
         />
       </div>
       {card.border.width > 0 && (
         <Slider
-          label="Width"
+          label={zh ? "宽度" : "Width"}
           value={card.border.width}
           min={1}
           max={40}
@@ -1010,17 +1124,17 @@ export const LayoutTray = memo(function LayoutTray({ bare = false }: { bare?: bo
         />
       )}
       <div className="toggle-row">
-        <span className="label">Inset plate</span>
+        <span className="label">{zh ? "内衬" : "Inset plate"}</span>
         {card.inset.width > 0 && supportsInset && (
           <ColourButton
             value={card.inset.color === "auto" ? "#ffffff" : card.inset.color}
-            label="Inset colour"
+            label={zh ? "内衬颜色" : "Inset colour"}
             onChange={(c) => app.set(["card", "inset", "color"], c, "inset-color")}
           />
         )}
         <Switch
           checked={card.inset.width > 0 && supportsInset}
-          label="Inset plate"
+          label={zh ? "内衬" : "Inset plate"}
           disabled={!supportsInset}
           onChange={(v) => app.set(["card", "inset", "width"], v ? 24 : 0)}
         />
@@ -1028,7 +1142,7 @@ export const LayoutTray = memo(function LayoutTray({ bare = false }: { bare?: bo
       {card.inset.width > 0 && supportsInset && (
         <>
           <Slider
-            label="Plate"
+            label={zh ? "内衬宽度" : "Plate"}
             value={card.inset.width}
             min={4}
             max={120}
@@ -1041,7 +1155,7 @@ export const LayoutTray = memo(function LayoutTray({ bare = false }: { bare?: bo
               style={{ marginLeft: 80 }}
               onClick={() => app.set(["card", "inset", "color"], "auto")}
             >
-              Match the screenshot’s edge
+              {zh ? "匹配截图边缘" : "Match the screenshot’s edge"}
             </button>
           )}
         </>
@@ -1054,11 +1168,13 @@ export const LayoutTray = memo(function LayoutTray({ bare = false }: { bare?: bo
         aria-controls="tilt-panel"
         onClick={() => setTilt((o) => !o)}
       >
-        3D tilt &amp; position
+        {zh ? "3D 透视与位置" : "3D tilt & position"}
         <span className="meta">
           {tilted
             ? `${Math.round(t.rotateX)}° · ${Math.round(t.rotateY)}°${t.rotateZ ? ` · ${Math.round(t.rotateZ)}°` : ""}`
-            : "flat"}
+            : zh
+              ? "平面"
+              : "flat"}
           <Icon name="chevronDown" size="sm" />
         </span>
       </button>
@@ -1087,13 +1203,13 @@ export const LayoutTray = memo(function LayoutTray({ bare = false }: { bare?: bo
                   onClick={() => setTiltPreset(x, y, z)}
                 >
                   <Icon name={label === "Flat" ? "rect" : "cube"} size="sm" />
-                  {label}
+                  {zh ? { Flat: "平面", Left: "向左", Right: "向右", Lean: "倾斜" }[label] : label}
                 </button>
               );
             })}
           </div>
           <Slider
-            label="Tilt X"
+            label={zh ? "俯仰 X" : "Tilt X"}
             value={t.rotateX}
             min={-45}
             max={45}
@@ -1102,7 +1218,7 @@ export const LayoutTray = memo(function LayoutTray({ bare = false }: { bare?: bo
             onChange={(v) => app.set(["card", "tilt", "rotateX"], v)}
           />
           <Slider
-            label="Tilt Y"
+            label={zh ? "偏转 Y" : "Tilt Y"}
             value={t.rotateY}
             min={-45}
             max={45}
@@ -1111,7 +1227,7 @@ export const LayoutTray = memo(function LayoutTray({ bare = false }: { bare?: bo
             onChange={(v) => app.set(["card", "tilt", "rotateY"], v)}
           />
           <Slider
-            label="Rotate"
+            label={zh ? "旋转" : "Rotate"}
             value={t.rotateZ}
             min={-30}
             max={30}
@@ -1120,18 +1236,18 @@ export const LayoutTray = memo(function LayoutTray({ bare = false }: { bare?: bo
             onChange={(v) => app.set(["card", "tilt", "rotateZ"], v)}
           />
           <Slider
-            label="Depth"
+            label={zh ? "透视" : "Depth"}
             value={t.perspective}
             min={1.2}
             max={10}
             step={0.1}
             disabled={!tilted}
             format={(v) => v.toFixed(1)}
-            valueText={(v) => `camera distance ${v.toFixed(1)}`}
+            valueText={(v) => `${zh ? "相机距离" : "camera distance"} ${v.toFixed(1)}`}
             onChange={(v) => app.set(["card", "tilt", "perspective"], v)}
           />
           <Slider
-            label="Size"
+            label={zh ? "大小" : "Size"}
             value={Math.round(card.transform.scale * 100)}
             min={20}
             max={200}
@@ -1139,7 +1255,7 @@ export const LayoutTray = memo(function LayoutTray({ bare = false }: { bare?: bo
             onChange={(v) => app.set(["card", "transform", "scale"], v / 100)}
           />
           <Slider
-            label="Move X"
+            label={zh ? "水平移动" : "Move X"}
             value={Math.round(card.transform.offsetX * 100)}
             min={-50}
             max={50}
@@ -1148,7 +1264,7 @@ export const LayoutTray = memo(function LayoutTray({ bare = false }: { bare?: bo
             onChange={(v) => app.set(["card", "transform", "offsetX"], v / 100)}
           />
           <Slider
-            label="Move Y"
+            label={zh ? "垂直移动" : "Move Y"}
             value={Math.round(card.transform.offsetY * 100)}
             min={-50}
             max={50}
@@ -1181,9 +1297,28 @@ export const FRAMES: { id: string; label: string; short: string; icon: IconName 
   },
 ];
 
-export const FrameTray = memo(function FrameTray({ bare = false }: { bare?: boolean }) {
+export const FrameTray = memo(function FrameTray({
+  bare = false,
+  deviceOnly = false,
+}: {
+  bare?: boolean;
+  deviceOnly?: boolean;
+}) {
   const app = useApp();
+  const zh = useZh();
+  const frameTitles: Record<string, string> = {
+    none: "无",
+    macos: "macOS",
+    browser: "浏览器",
+    phone: "手机",
+    tablet: "平板",
+    laptop: "笔记本",
+    canvas: "画布",
+  };
   const frame = useScene((s) => s.scene.card.frame);
+  const frames = deviceOnly
+    ? FRAMES.filter((item) => ["phone", "tablet", "laptop"].includes(item.id))
+    : FRAMES;
   const device = ["phone", "tablet", "laptop"].includes(frame.id);
   // Phones and tablets follow the screenshot's shape until a side is picked.
   const held = useScene((s) =>
@@ -1198,9 +1333,9 @@ export const FrameTray = memo(function FrameTray({ bare = false }: { bare?: bool
     const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!d) return;
     e.preventDefault();
-    const i = FRAMES.findIndex((f) => f.id === frame.id);
-    const next = FRAMES[(i + d + FRAMES.length) % FRAMES.length]!;
-    app.set(["card", "frame", "id"], next.id);
+    const i = frames.findIndex((f) => f.id === frame.id);
+    const next = frames[(Math.max(0, i) + d + frames.length) % frames.length]!;
+    app.setFrame(next.id);
     // React clears currentTarget once the handler returns: keep the row for the next frame.
     const row = e.currentTarget;
     focusNextFrame(() => row.querySelector<HTMLButtonElement>(`[data-frame="${next.id}"]`));
@@ -1210,16 +1345,23 @@ export const FrameTray = memo(function FrameTray({ bare = false }: { bare?: bool
       {!bare && (
         <div className="tray-head">
           <h2 id="t-frame">
-            Frame
+            {zh ? "设备外框" : "Frame"}
             <OverrideDot group="frame" />
           </h2>
           <OverrideReset group="frame">
-            <span className="meta">{frame.id === "none" ? "None" : label}</span>
+            <span className="meta">
+              {zh ? (frameTitles[frame.id] ?? label) : frame.id === "none" ? "None" : label}
+            </span>
           </OverrideReset>
         </div>
       )}
-      <div className="frames" role="radiogroup" aria-label="Frame" onKeyDown={onKey}>
-        {FRAMES.map((f) => (
+      <div
+        className="frames"
+        role="radiogroup"
+        aria-label={zh ? "设备外框" : "Frame"}
+        onKeyDown={onKey}
+      >
+        {frames.map((f) => (
           <button
             key={f.id}
             type="button"
@@ -1228,13 +1370,13 @@ export const FrameTray = memo(function FrameTray({ bare = false }: { bare?: bool
             aria-checked={frame.id === f.id}
             tabIndex={frame.id === f.id ? 0 : -1}
             className={`tile labelled${frame.id === f.id ? " on" : ""}`}
-            aria-label={f.label}
-            title={f.label}
-            onClick={() => app.set(["card", "frame", "id"], f.id)}
+            aria-label={zh ? frameTitles[f.id] : f.label}
+            title={zh ? frameTitles[f.id] : f.label}
+            onClick={() => app.setFrame(f.id)}
           >
             <Icon name={f.icon} />
             <span className="tile-label" aria-hidden="true">
-              {f.short}
+              {zh ? frameTitles[f.id] : f.short}
             </span>
           </button>
         ))}
@@ -1249,26 +1391,28 @@ export const FrameTray = memo(function FrameTray({ bare = false }: { bare?: bool
           }}
         >
           <Segmented
-            label="Frame theme"
+            label={zh ? "外框主题" : "Frame theme"}
             className="theme-seg"
             value={frame.theme}
             onChange={(v) => app.set(["card", "frame", "theme"], v)}
             options={[
               {
                 value: "auto",
-                label: "Auto",
+                label: zh ? "自动" : "Auto",
                 icon: <Icon name="sparkle" size="xs" />,
-                title: "Matches your screenshot: dark apps get a dark window",
+                title: zh
+                  ? "跟随截图明暗调整窗口"
+                  : "Matches your screenshot: dark apps get a dark window",
               },
-              { value: "light", label: "Light", icon: <Icon name="sun" size="xs" /> },
-              { value: "dark", label: "Dark", icon: <Icon name="moon" size="xs" /> },
+              { value: "light", label: zh ? "浅色" : "Light", icon: <Icon name="sun" size="xs" /> },
+              { value: "dark", label: zh ? "深色" : "Dark", icon: <Icon name="moon" size="xs" /> },
             ]}
           />
           {frame.id === "macos" && (
             <label className="input">
-              <span className="sr-only">Window title</span>
+              <span className="sr-only">{zh ? "窗口标题" : "Window title"}</span>
               <input
-                placeholder="Window title"
+                placeholder={zh ? "窗口标题" : "Window title"}
                 value={frame.title}
                 onChange={(e) => app.set(["card", "frame", "title"], e.target.value)}
                 onKeyDown={(e) => e.stopPropagation()}
@@ -1277,9 +1421,9 @@ export const FrameTray = memo(function FrameTray({ bare = false }: { bare?: bool
           )}
           {frame.id === "canvas" && (
             <label className="input">
-              <span className="sr-only">Frame name</span>
+              <span className="sr-only">{zh ? "画框名称" : "Frame name"}</span>
               <input
-                placeholder="Frame 1"
+                placeholder={zh ? "画框 1" : "Frame 1"}
                 value={frame.title}
                 onChange={(e) => app.set(["card", "frame", "title"], e.target.value)}
                 onKeyDown={(e) => e.stopPropagation()}
@@ -1288,7 +1432,7 @@ export const FrameTray = memo(function FrameTray({ bare = false }: { bare?: bool
           )}
           {frame.id === "browser" && (
             <label className="input">
-              <span className="sr-only">Address bar URL</span>
+              <span className="sr-only">{zh ? "地址栏网址" : "Address bar URL"}</span>
               <input
                 placeholder="yoursite.com"
                 value={frame.url}
@@ -1299,34 +1443,34 @@ export const FrameTray = memo(function FrameTray({ bare = false }: { bare?: bool
           )}
           {held && (
             <Segmented
-              label="Orientation"
+              label={zh ? "设备方向" : "Orientation"}
               className="theme-seg"
               value={held}
               onChange={(v) => app.set(["card", "frame", "orientation"], v)}
               options={[
                 {
                   value: "portrait",
-                  label: "Portrait",
+                  label: zh ? "竖屏" : "Portrait",
                   icon: <Icon name="framePhone" size="xs" />,
-                  title: "Hold the device upright",
+                  title: zh ? "竖向放置设备" : "Hold the device upright",
                 },
                 {
                   value: "landscape",
-                  label: "Landscape",
+                  label: zh ? "横屏" : "Landscape",
                   icon: <Icon name="framePhone" size="xs" style={{ rotate: "90deg" }} />,
-                  title: "Turn the device sideways",
+                  title: zh ? "横向放置设备" : "Turn the device sideways",
                 },
               ]}
             />
           )}
           {device && (
             <Segmented
-              label="Camera"
+              label={zh ? "摄像头" : "Camera"}
               value={frame.camera === false ? "none" : "dot"}
               onChange={(v) => app.set(["card", "frame", "camera"], v === "dot")}
               options={[
-                { value: "dot", label: "Camera" },
-                { value: "none", label: "None" },
+                { value: "dot", label: zh ? "摄像头" : "Camera" },
+                { value: "none", label: zh ? "隐藏" : "None" },
               ]}
             />
           )}
@@ -1334,20 +1478,20 @@ export const FrameTray = memo(function FrameTray({ bare = false }: { bare?: bool
       )}
       {frame.id === "canvas" && (
         <div className="toggle-row" style={{ marginTop: 4 }}>
-          <span className="label">Show pixel size</span>
+          <span className="label">{zh ? "显示像素尺寸" : "Show pixel size"}</span>
           <Switch
             checked={frame.sizeTag !== false}
-            label="Show pixel size"
+            label={zh ? "显示像素尺寸" : "Show pixel size"}
             onChange={(v) => app.set(["card", "frame", "sizeTag"], v)}
           />
         </div>
       )}
       {frame.id === "macos" && (
         <div className="toggle-row" style={{ marginTop: 4 }}>
-          <span className="label">Colour window buttons</span>
+          <span className="label">{zh ? "彩色窗口按钮" : "Colour window buttons"}</span>
           <Switch
             checked={frame.lights !== "mono"}
-            label="Colour window buttons"
+            label={zh ? "彩色窗口按钮" : "Colour window buttons"}
             onChange={(v) => app.set(["card", "frame", "lights"], v ? "color" : "mono")}
           />
         </div>
@@ -1359,6 +1503,70 @@ export const FrameTray = memo(function FrameTray({ bare = false }: { bare?: bool
 // ---------------------------------------------------------------------------
 // Inspector
 // ---------------------------------------------------------------------------
+
+const jumpTargets = [
+  ["t-frame", "设备", "Frame"],
+  ["t-bg", "背景", "Backdrop"],
+  ["t-layout", "布局", "Layout"],
+  ["t-motion", "动效", "Motion"],
+] as const;
+
+function InspectorNavigation() {
+  const zh = useZh();
+  const nav = useRef<HTMLElement>(null);
+  const [active, setActive] = useState("t-frame");
+  useEffect(() => {
+    const panel = nav.current?.closest<HTMLElement>(".inspector");
+    if (!panel) return;
+    const sync = () => {
+      const y = nav.current!.getBoundingClientRect().bottom + 24;
+      const sections = Array.from(
+        panel.querySelectorAll<HTMLElement>("section[aria-labelledby]"),
+      ).filter((el) => jumpTargets.some(([id]) => el.getAttribute("aria-labelledby") === id));
+      const section =
+        panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1
+          ? sections.at(-1)
+          : sections.filter((el) => el.getBoundingClientRect().top <= y).at(-1);
+      if (section) setActive(section.getAttribute("aria-labelledby")!);
+    };
+    panel.addEventListener("scroll", sync);
+    return () => panel.removeEventListener("scroll", sync);
+  }, []);
+  useEffect(() => onInspectorJump((target) => jump(target === "frame" ? "t-frame" : "t-bg")), []);
+  function jump(id: string) {
+    const row = nav.current;
+    const panel = row?.closest<HTMLElement>(".inspector");
+    const target = panel?.querySelector<HTMLElement>(`[aria-labelledby="${id}"]`);
+    if (!panel || !row || !target) return;
+    setActive(id);
+    panel.scrollTop +=
+      target.getBoundingClientRect().top - panel.getBoundingClientRect().top - row.offsetHeight;
+    const heading = target.querySelector<HTMLElement>(`#${id}`);
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  }
+  return (
+    <nav
+      ref={nav}
+      className="inspector-navigation"
+      aria-label={zh ? "属性快速定位" : "Inspector shortcuts"}
+    >
+      {jumpTargets.map(([id, cn, en]) => (
+        <button
+          key={id}
+          type="button"
+          aria-current={active === id ? "location" : undefined}
+          aria-controls={id}
+          onClick={() => jump(id)}
+        >
+          {zh ? cn : en}
+        </button>
+      ))}
+    </nav>
+  );
+}
 
 function ModeTrays() {
   const mode = useUi((s) => s.mode);
@@ -1397,39 +1605,33 @@ function ModeTrays() {
         <MotionTray />
       </>
     );
-  // A recording's trim and sound come first: they're what you reach for first.
-  if (video)
-    return (
-      <>
-        <MotionTray />
-        <StylesTray />
-        <BackgroundTray />
-        <LayoutTray />
-        <FrameTray />
-      </>
-    );
   return (
     <>
-      <StylesTray />
-      <BackgroundTray />
-      {/* How many screens and how they're arranged, then the card's own layout. */}
-      <ScreensTray />
-      <LayoutTray />
+      <div className="scene-inline">
+        <StudioScenes compact />
+      </div>
+      {video && <MotionTray />}
       <FrameTray />
-      {/* Motion is used least often: last, so Background and Layout stay above the fold (REVIEW r2 N9). */}
-      <MotionTray />
+      <BackgroundTray />
+      {!video && <ScreensTray />}
+      <LayoutTray />
+      {!video && <MotionTray />}
     </>
   );
 }
 
 export function Inspector() {
+  const zh = useZh();
+  const mode = useUi((s) => s.mode);
   const tool = useUi((s) => s.tool);
   const selection = useScene((s) => s.selection);
   const annotating = tool !== "select" || !!selection;
   return (
     <aside
       className="inspector"
-      aria-label={annotating ? "Annotation settings" : "Style settings"}
+      aria-label={
+        annotating ? (zh ? "标注设置" : "Annotation settings") : zh ? "样式设置" : "Style settings"
+      }
       data-testid="inspector"
     >
       {annotating ? (
@@ -1438,32 +1640,20 @@ export function Inspector() {
         </div>
       ) : (
         <div className="inspector-pane" key="style">
+          {mode === "screenshot" && <InspectorNavigation />}
           <BatchScope />
           <ModeTrays />
-          <div className="foot-note">
-            Free and open source ·{" "}
-            <a
-              href={INKOUT_URL}
-              target="_blank"
-              rel="noopener"
-              aria-label="Inkout, our Chrome extension that hides private info before you share your screen"
-              data-umami-event="inkout-click"
-              data-umami-event-from="inspector"
-            >
-              <Icon name="lock" size="xs" /> Hide private info with Inkout
-            </a>
-          </div>
-          <div className="foot-note">
-            Sponsored by
-            <a
-              href={SPONSOR_URL}
-              target="_blank"
-              rel="noopener"
-              data-umami-event="sponsor"
-              data-umami-event-from="inspector"
-            >
-              <img src="/shiptiffin.svg" alt="" width={14} height={14} />
-              ShipTiffin
+          <div className="foot-note" style={{ padding: "12px 16px 16px" }}>
+            <a href={LICENSES_URL} target="_blank" rel="noopener noreferrer">
+              {zh ? "开源许可" : "Licenses"}
+            </a>{" "}
+            · {zh ? "基于" : "Based on"}{" "}
+            <a href={UPSTREAM_URL} target="_blank" rel="noopener noreferrer">
+              btahir/shotcandy
+            </a>{" "}
+            ·{" "}
+            <a href={MINDHOLT_HUB_URL} target="_blank" rel="noopener noreferrer">
+              mindholt.com ↗
             </a>
           </div>
         </div>

@@ -2,11 +2,11 @@ import Link from "next/link";
 import { ToolLanding, pageMetadata, type ToolPageData } from "@/components/site/ToolLanding";
 
 const DESC =
-  "Round the corners of any image online and download a transparent PNG. Set the radius, add a shadow if you like. Free, no sign-up, nothing uploaded.";
+  "Round image corners in your browser and download a transparent PNG. Set the radius and add an optional shadow. No sign-up required.";
 
 export const metadata = pageMetadata({
   path: "/round-corners/",
-  title: "Round corners on an image, free transparent PNG · Shotcandy",
+  title: "Round corners on an image, free transparent PNG · MindHolt Mock",
   social: "Round the corners of any image",
   description: DESC,
   image: "/og/round-corners.png",
@@ -31,7 +31,7 @@ const d: ToolPageData = {
   hero: {
     src: "/showcase/corners-hero.webp",
     alt: "A landing page screenshot with rounded corners on a transparent background",
-    pills: ["Transparent PNG", "Any radius", "Nothing uploaded"],
+    pills: ["Transparent PNG", "Adjustable radius", "Browser rendering"],
     width: 1100,
     height: 688,
   },
@@ -129,8 +129,7 @@ const d: ToolPageData = {
       body: (
         <p>
           The image is drawn again at the size you export, up to 4×, with smooth anti-aliased
-          corners. Nothing is uploaded: the file is read and rendered in your tab, so it works for
-          private photos and screenshots from work too.
+          corners. Your browser reads the file and renders the image in the current tab.
         </p>
       ),
     },
@@ -147,15 +146,15 @@ const d: ToolPageData = {
     ],
     [
       "Is it free? Is there a watermark?",
-      "It's free with no sign-up. A small shotcandy.app credit is added in the corner by default; switch it off in the Export panel and your images carry no mark.",
+      "It's free with no sign-up. The optional corner credit is off by default.",
     ],
     [
       "Can I round the corners of several images at once?",
       "Yes. Drop a batch into the editor and the same corners apply to every image, then download them as a ZIP.",
     ],
     [
-      "Are my images uploaded?",
-      "No. Everything runs in your browser, and the image never leaves your device.",
+      "Where are the corners rendered?",
+      "The editor draws the rounded corners and generates the export in your browser.",
     ],
   ],
   related: [

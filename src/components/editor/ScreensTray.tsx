@@ -6,19 +6,111 @@
  * design, like its screenshot), so it sits above the All / This image switch
  * and never shows an override mark.
  */
-import { memo, useId } from "react";
+import { memo, useId, useMemo, useState } from "react";
+import { COMPOSITIONS, compose } from "@/engine/presets/compositions";
 import {
   type LayoutDef,
   type LayoutId,
   type LayoutParamDef,
   LAYOUTS,
   activeLayout,
+  emptySlots,
   isVideoScene,
 } from "@/engine";
 import { Segmented, focusNextFrame } from "../ui/controls";
 import { Slider } from "../ui/Slider";
 import { useBatch } from "./batch-ui";
 import { useApp, useScene, useUi } from "./context";
+import { useZh } from "./language";
+import { SceneThumb } from "./SceneThumb";
+
+const layoutNames: Record<LayoutId, string> = {
+  single: "单屏",
+  "side-by-side": "并排",
+  overlap: "交叠",
+  hero: "主次",
+  cascade: "阶梯",
+  fan: "扇形",
+  grid: "网格",
+};
+const knobs = {
+  spacing: "间距",
+  tilt: "倾斜",
+  overlap: "重叠",
+  angle: "方向",
+  size: "侧屏大小",
+  step: "步距",
+  spread: "展开",
+  gap: "间隔",
+};
+
+function CompositionPicker() {
+  const [open, setOpen] = useState(false);
+  const zh = useZh();
+  return (
+    <details
+      className="composition-picker"
+      style={{ marginTop: 12 }}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary style={{ cursor: "pointer", fontSize: 13, fontWeight: 600 }}>
+        {zh ? "发布构图模板" : "Launch compositions"}
+      </summary>
+      {open && <CompositionChoices />}
+    </details>
+  );
+}
+
+function CompositionChoices() {
+  const app = useApp();
+  const zh = useZh();
+  const source = useScene((s) => s.scene);
+  const choices = useMemo(
+    () => COMPOSITIONS.map((preset) => ({ preset, scene: compose(source, preset) })),
+    [source],
+  );
+  const remaining = emptySlots(source);
+  return (
+    <>
+      <div className="presets" style={{ marginTop: 10 }}>
+        {choices.map(({ preset, scene }) => {
+          const label = zh ? preset.zh : preset.name;
+          return (
+            <button
+              type="button"
+              key={preset.id}
+              className="preset"
+              data-composition={preset.id}
+              onClick={() => {
+                app.store.update((current) => compose(current, preset), { label });
+                app.announce(label);
+              }}
+            >
+              <div className="thumb">
+                <SceneThumb scene={scene} target={115} priority={6} />
+              </div>
+              <span className="name">
+                {label} · {preset.layout.count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {remaining.length > 0 && (
+        <button
+          type="button"
+          className="link"
+          style={{ marginTop: 10 }}
+          onClick={() => app.screens.pick(remaining[0]!)}
+        >
+          {zh
+            ? `添加截图 · 还缺 ${remaining.length} 张`
+            : `Add screenshot · ${remaining.length} left`}
+        </button>
+      )}
+    </>
+  );
+}
 
 /** Short tile labels (the full names are the accessible names). */
 const SHORT: Record<LayoutId, string> = {
@@ -137,16 +229,23 @@ function paramValue(p: LayoutParamDef, v: number): number {
 
 function ParamSlider({ p, value }: { p: LayoutParamDef; value: number }) {
   const app = useApp();
+  const zh = useZh();
   const deg = p.unit === "deg";
   return (
     <Slider
-      label={p.label}
+      label={zh ? knobs[p.key] : p.label}
       value={paramValue(p, value)}
       min={deg ? p.min : p.min * 100}
       max={deg ? p.max : p.max * 100}
       centered={deg}
       format={(v) => (deg ? `${Math.round(v)}°` : `${Math.round(v)}`)}
-      valueText={(v) => (deg ? `${Math.round(v)} degrees` : `${Math.round(v)} percent`)}
+      valueText={(v) =>
+        zh
+          ? `${Math.round(v)}${deg ? " 度" : "%"}`
+          : deg
+            ? `${Math.round(v)} degrees`
+            : `${Math.round(v)} percent`
+      }
       onChange={(v) => app.screens.setParam(p.key, deg ? v : v / 100)}
     />
   );
@@ -154,6 +253,7 @@ function ParamSlider({ p, value }: { p: LayoutParamDef; value: number }) {
 
 function Knobs({ def }: { def: LayoutDef }) {
   const app = useApp();
+  const zh = useZh();
   const spec = useScene((s) => s.scene.layout);
   const count = useScene((s) => activeLayout(s.scene)?.count ?? def.defaultCount);
   const counts: string[] = [];
@@ -162,12 +262,16 @@ function Knobs({ def }: { def: LayoutDef }) {
     <div className="screens-knobs" data-testid="screens-knobs">
       {counts.length > 1 && (
         <div className="field screens-count">
-          <span className="label">Count</span>
+          <span className="label">{zh ? "屏幕数" : "Count"}</span>
           <Segmented
-            label="Number of screens"
+            label={zh ? "屏幕数量" : "Number of screens"}
             value={String(count)}
             onChange={(v) => app.screens.setCount(Number(v))}
-            options={counts.map((c) => ({ value: c, label: c, title: `${c} screens` }))}
+            options={counts.map((c) => ({
+              value: c,
+              label: c,
+              title: zh ? `${c} 屏` : `${c} screens`,
+            }))}
           />
         </div>
       )}
@@ -180,6 +284,7 @@ function Knobs({ def }: { def: LayoutDef }) {
 
 export const ScreensTray = memo(function ScreensTray({ bare = false }: { bare?: boolean }) {
   const app = useApp();
+  const zh = useZh();
   const mode = useUi((s) => s.mode);
   const hasContent = useUi((s) => s.hasContent);
   const image = useScene(
@@ -210,8 +315,8 @@ export const ScreensTray = memo(function ScreensTray({ bare = false }: { bare?: 
       {!bare ? (
         <div className="tray-head">
           <h2 id="t-screens">
-            Screens
-            {batch && <span className="sr-only">, this image only</span>}
+            {zh ? "多屏布局" : "Screens"}
+            {batch && <span className="sr-only">{zh ? "，仅本图" : ", this image only"}</span>}
           </h2>
           <span className="head-links">
             {/* In a batch, All never changes screens: say whose they are instead of the name. */}
@@ -219,9 +324,11 @@ export const ScreensTray = memo(function ScreensTray({ bare = false }: { bare?: 
               <span
                 className="meta"
                 data-testid="screens-meta"
-                title={batch ? "Each image has its own screens" : undefined}
+                title={
+                  batch ? (zh ? "每张图片有独立布局" : "Each image has its own screens") : undefined
+                }
               >
-                {batch ? "This image" : def.label}
+                {batch ? (zh ? "当前图片" : "This image") : zh ? layoutNames[def.id] : def.label}
               </span>
             )}
             {tuned && (
@@ -229,20 +336,25 @@ export const ScreensTray = memo(function ScreensTray({ bare = false }: { bare?: 
                 type="button"
                 className="link quiet"
                 data-testid="screens-reset"
-                aria-label={`Reset ${def.params.map((p) => p.label.toLowerCase()).join(" and ")}`}
+                aria-label={
+                  zh
+                    ? "重置多屏布局参数"
+                    : `Reset ${def.params.map((p) => p.label.toLowerCase()).join(" and ")}`
+                }
                 onClick={() => app.screens.resetParams()}
               >
-                Reset
+                {zh ? "重置" : "Reset"}
               </button>
             )}
           </span>
         </div>
       ) : (
         <div className="sub screens-sub" id="t-screens">
-          Screens
+          {zh ? "多屏布局" : "Screens"}
           {batch && (
             <span className="meta-txt" data-testid="screens-meta">
-              <span className="sr-only">, </span>This image
+              <span className="sr-only">, </span>
+              {zh ? "当前图片" : "This image"}
             </span>
           )}
         </div>
@@ -250,7 +362,7 @@ export const ScreensTray = memo(function ScreensTray({ bare = false }: { bare?: 
       <div
         className="frames screens-row"
         role="radiogroup"
-        aria-label="Screens layout"
+        aria-label={zh ? "多屏布局" : "Screens layout"}
         onKeyDown={onKey}
       >
         {LAYOUTS.map((l) => {
@@ -262,21 +374,22 @@ export const ScreensTray = memo(function ScreensTray({ bare = false }: { bare?: 
               role="radio"
               data-layout={l.id}
               aria-checked={on}
-              aria-label={l.label}
+              aria-label={zh ? layoutNames[l.id] : l.label}
               tabIndex={on ? 0 : -1}
-              title={`${l.label}: ${l.description}`}
+              title={zh ? layoutNames[l.id] : `${l.label}: ${l.description}`}
               className={`tile labelled${on ? " on" : ""}`}
               onClick={() => app.screens.setLayout(l.id)}
             >
               <LayoutIcon id={l.id} />
               <span className="tile-label" aria-hidden="true">
-                {SHORT[l.id]}
+                {zh ? layoutNames[l.id] : SHORT[l.id]}
               </span>
             </button>
           );
         })}
       </div>
       {current !== "single" && <Knobs key={current} def={def} />}
+      {!batch && <CompositionPicker />}
       {bare && <div className="hr" />}
     </section>
   );

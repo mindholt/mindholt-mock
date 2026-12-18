@@ -13,7 +13,7 @@ import {
   maxExportScale,
   rotateSize,
 } from "@/engine";
-import { GITHUB_URL, INKOUT_URL, REELBIRD_URL } from "@/config/site";
+import { LICENSES_URL, MINDHOLT_HUB_URL, UPSTREAM_URL } from "@/config/site";
 import { useModKey } from "@/lib/platform";
 import { setTheme, useThemePref } from "@/lib/theme";
 import { Icon, LogoMark } from "../icons";
@@ -40,6 +40,7 @@ import {
   ratioOk,
 } from "./export-plan";
 import { ModeSwitch } from "./ModeSwitch";
+import { toggleLanguage, useZh } from "./language";
 import { ACCEPT_ATTRIBUTE, ACCEPT_IMAGES, APPSTORE_SIZES, setCanvasSize } from "@/engine";
 import { useStore } from "@/lib/store";
 
@@ -51,11 +52,11 @@ const RATIO_HINT: Record<string, string> = {
   "9x16": "story",
 };
 
-export function sizeLabel(size: CanvasSize): string {
-  if (size.kind === "auto") return "Auto";
+export function sizeLabel(size: CanvasSize, zh = false): string {
+  if (size.kind === "auto") return zh ? "自动" : "Auto";
   const p = size.presetId ? SIZE_PRESETS.find((x) => x.id === size.presetId) : undefined;
   if (p) return p.label.replace('"', "″");
-  return size.kind === "aspect" ? `${size.ratioW}:${size.ratioH}` : "Custom";
+  return size.kind === "aspect" ? `${size.ratioW}:${size.ratioH}` : zh ? "自定义" : "Custom";
 }
 
 function Glyph({ w, h }: { w: number; h: number }) {
@@ -83,6 +84,7 @@ function useCanvasSize() {
 }
 
 export function SizeChip({ compact = false }: { compact?: boolean }) {
+  const zh = useZh();
   const app = useApp();
   const size = useScene((s) => s.scene.canvas.size);
   const hasContent = useUi((s) => s.hasContent);
@@ -96,7 +98,9 @@ export function SizeChip({ compact = false }: { compact?: boolean }) {
       : hasContent
         ? `${layout.canvas.width} × ${layout.canvas.height}`
         : size.kind === "auto"
-          ? "fits your image"
+          ? zh
+            ? "适应图片"
+            : "fits your image"
           : `${size.ratioW}:${size.ratioH}`;
   return (
     <>
@@ -107,13 +111,31 @@ export function SizeChip({ compact = false }: { compact?: boolean }) {
         aria-haspopup="menu"
         aria-expanded={open}
         data-testid="size-chip"
-        aria-label={`Canvas size: ${sizeLabel(size)}, ${meta}${ownSize ? ", this image only" : ""}. Change size (K)`}
+        style={compact ? { minWidth: 34, maxWidth: 118, paddingInline: 6, gap: 3 } : undefined}
+        aria-label={
+          zh
+            ? `画布尺寸：${sizeLabel(size, zh)}，${meta}${ownSize ? "，仅此图" : ""}。更改尺寸 (K)`
+            : `Canvas size: ${sizeLabel(size)}, ${meta}${ownSize ? ", this image only" : ""}. Change size (K)`
+        }
         onClick={() => app.ui.set({ popover: open ? null : "size" })}
       >
-        <Icon name="ratio" size="sm" /> {sizeLabel(size)}
+        <Icon name="ratio" size="sm" />
+        <span
+          style={
+            compact
+              ? { minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }
+              : undefined
+          }
+        >
+          {sizeLabel(size, zh)}
+        </span>
         {!compact && <span className={/\d/.test(meta) ? "mono" : "meta-txt"}>{meta}</span>}
         {ownSize && (
-          <span className="tray-dot" title="This image has its own size" aria-hidden="true" />
+          <span
+            className="tray-dot"
+            title={zh ? "此图片使用独立尺寸" : "This image has its own size"}
+            aria-hidden="true"
+          />
         )}
         <Icon name="chevronDown" size="sm" />
       </button>
@@ -123,6 +145,13 @@ export function SizeChip({ compact = false }: { compact?: boolean }) {
 }
 
 function SizeMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; open: boolean }) {
+  const zh = useZh();
+  const ratios = zh
+    ? ({ "16x9": "宽屏", "4x3": "经典", "1x1": "方形", "4x5": "竖版", "9x16": "竖屏" } as Record<
+        string,
+        string
+      >)
+    : RATIO_HINT;
   const app = useApp();
   const size = useScene((s) => s.scene.canvas.size);
   const [landscape, setLandscape] = useState(false);
@@ -150,7 +179,7 @@ function SizeMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
         onClick={() => pick(p)}
       >
         <Glyph w={dims[0]!} h={dims[1]!} />
-        {p.label.replace(/"/g, "″")}
+        {zh && p.size.kind === "auto" ? "自动" : p.label.replace(/"/g, "″")}
         {(() => {
           const h = hint ?? (p.size.kind === "fixed" ? `${dims[0]} × ${dims[1]}` : p.hint);
           return <span className={/^\d/.test(h) ? "mono" : "meta-txt"}>{h}</span>;
@@ -179,7 +208,7 @@ function SizeMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
       open={open}
       anchor={anchor}
       onClose={close}
-      label="Canvas size"
+      label={zh ? "画布尺寸" : "Canvas size"}
       role="dialog"
       className="size-menu"
     >
@@ -187,21 +216,21 @@ function SizeMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
         <div className="cols">
           <div>
             <div className="menu-label" id="sz-fit">
-              Fit
+              {zh ? "适应" : "Fit"}
             </div>
             <div role="radiogroup" aria-labelledby="sz-fit">
-              {item(g("free")[0]!, "fits your image")}
+              {item(g("free")[0]!, zh ? "适应图片" : "fits your image")}
             </div>
             <div className="menu-label" id="sz-ratio">
-              Ratio
+              {zh ? "比例" : "Ratio"}
             </div>
             <div role="radiogroup" aria-labelledby="sz-ratio">
-              {g("ratio").map((p) => item(p, RATIO_HINT[p.id]))}
+              {g("ratio").map((p) => item(p, ratios[p.id]))}
             </div>
           </div>
           <div>
             <div className="menu-label" id="sz-social">
-              Social
+              {zh ? "社交平台" : "Social"}
             </div>
             <div role="radiogroup" aria-labelledby="sz-social">
               {g("social").map((p) => item(p))}
@@ -214,29 +243,31 @@ function SizeMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
             <div role="radiogroup" aria-labelledby="sz-app">
               {g("appstore").map((p) => item(p))}
             </div>
-            <div className="menu-label">Orientation</div>
+            <div className="menu-label">{zh ? "方向" : "Orientation"}</div>
             <div style={{ padding: "2px 6px" }}>
               <Segmented
-                label="App Store orientation"
+                label={zh ? "商店截图方向" : "App Store orientation"}
                 value={landscape ? "landscape" : "portrait"}
                 onChange={(v) => setLandscape(v === "landscape")}
                 options={[
-                  { value: "portrait", label: "Portrait" },
-                  { value: "landscape", label: "Landscape" },
+                  { value: "portrait", label: zh ? "竖屏" : "Portrait" },
+                  { value: "landscape", label: zh ? "横屏" : "Landscape" },
                 ]}
               />
             </div>
             <p className="note" style={{ padding: "0 10px" }}>
-              App Store screenshots can’t have transparency.
+              {zh
+                ? "应用商店截图不支持透明背景。"
+                : "App Store screenshots can’t have transparency."}
             </p>
           </div>
         </div>
         <div className="custom">
           <span style={{ fontWeight: 600, color: "var(--sc-ink-2)", fontSize: 13, flex: 1 }}>
-            Custom
+            {zh ? "自定义" : "Custom"}
           </span>
           <label className="input mono-input">
-            <span className="sr-only">Custom width</span>
+            <span className="sr-only">{zh ? "自定义宽度" : "Custom width"}</span>
             <input
               value={cw}
               inputMode="numeric"
@@ -246,7 +277,7 @@ function SizeMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
           </label>
           <span className="muted">×</span>
           <label className="input mono-input">
-            <span className="sr-only">Custom height</span>
+            <span className="sr-only">{zh ? "自定义高度" : "Custom height"}</span>
             <input
               value={ch}
               inputMode="numeric"
@@ -260,7 +291,7 @@ function SizeMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
             style={{ height: 32 }}
             onClick={setCustom}
           >
-            Set
+            {zh ? "应用" : "Set"}
           </button>
         </div>
       </div>
@@ -338,6 +369,7 @@ export function useExportResult(active: boolean): ExportPreview | null {
 
 /** App Store mode: what the set exports to. */
 export function SetChip() {
+  const zh = useZh();
   const app = useApp();
   const set = useStore(app.sets.state, (s) => s.set);
   const p = APPSTORE_SIZES.find((x) => x.id === set.sizePresetId);
@@ -346,7 +378,7 @@ export function SetChip() {
     <span className="chip static" data-testid="set-chip">
       <Icon name="phones" size="sm" /> {p?.label.replace('"', "″")}
       <span className="mono">
-        {size.width} × {size.height} · {set.slides.length} slides
+        {size.width} × {size.height} · {set.slides.length} {zh ? "张" : "slides"}
       </span>
     </span>
   );
@@ -359,6 +391,7 @@ export function SetExportPanel({
   onDone?: () => void;
   mobile?: boolean;
 }) {
+  const zh = useZh();
   const app = useApp();
   const settings = useUi((s) => s.exportSettings);
   const set = useStore(app.sets.state, (s) => s.set);
@@ -373,39 +406,45 @@ export function SetExportPanel({
   return (
     <div className="export-panel" data-testid="set-export">
       <div className="export-head">
-        {mobile ? <span /> : <h2>Export set</h2>}
+        {mobile ? <span /> : <h2>{zh ? "导出截图集" : "Export set"}</h2>}
         <span className="mono muted" data-testid="set-export-count">
           {count} × {size.width} × {size.height}
         </span>
       </div>
-      <div className="sub">Format</div>
+      <div className="sub">{zh ? "格式" : "Format"}</div>
       <Segmented
-        label="Format"
+        label={zh ? "格式" : "Format"}
         value={fmt}
         onChange={(format) => app.setExportSettings({ format })}
         options={[
-          { value: "png", label: "PNG (no alpha)" },
+          { value: "png", label: zh ? "PNG（不透明）" : "PNG (no alpha)" },
           { value: "jpeg", label: "JPEG" },
         ]}
       />
       <p className="note">
-        Exact App Store Connect sizes, opaque, numbered in order. Upload up to 10 per device size.
+        {zh
+          ? "采用 App Store Connect 要求的尺寸和不透明背景，按顺序编号。每种尺寸最多上传 10 张。"
+          : "Exact App Store Connect sizes, opaque, numbered in order. Upload up to 10 per device size."}
       </p>
       {empty.length > 0 && (
         <div className="warn-note set-empty" data-testid="set-empty" role="status">
           <Icon name="alert" size="sm" />
           <span>
-            {empty.length === 1
-              ? `Slide ${empty[0]! + 1} has no screenshot.`
-              : `${empty.length} slides have no screenshot.`}
+            {zh
+              ? empty.length === 1
+                ? `第 ${empty[0]! + 1} 页未添加截图。`
+                : `有 ${empty.length} 页未添加截图。`
+              : empty.length === 1
+                ? `Slide ${empty[0]! + 1} has no screenshot.`
+                : `${empty.length} slides have no screenshot.`}
             <Segmented
-              label="Slides without a screenshot"
+              label={zh ? "未添加截图的页面" : "Slides without a screenshot"}
               className="set-empty-seg"
               value={includeEmpty ? "include" : "skip"}
               onChange={(v) => setIncludeEmpty(v === "include")}
               options={[
-                { value: "skip", label: "Skip them" },
-                { value: "include", label: "Export anyway" },
+                { value: "skip", label: zh ? "跳过" : "Skip them" },
+                { value: "include", label: zh ? "仍然导出" : "Export anyway" },
               ]}
             />
           </span>
@@ -422,7 +461,8 @@ export function SetExportPanel({
               onDone?.();
             }}
           >
-            <Icon name="download" /> Save slide {selected + 1}
+            <Icon name="download" />{" "}
+            {zh ? `保存第 ${selected + 1} 页` : `Save slide ${selected + 1}`}
           </button>
         ) : (
           <button
@@ -433,7 +473,7 @@ export function SetExportPanel({
               onDone?.();
             }}
           >
-            <Icon name="copy" /> Copy slide
+            <Icon name="copy" /> {zh ? "复制当前页" : "Copy slide"}
           </button>
         )}
         <button
@@ -446,7 +486,8 @@ export function SetExportPanel({
             onDone?.();
           }}
         >
-          <Icon name="zip" /> Export ZIP{count !== set.slides.length ? ` (${count})` : ""}
+          <Icon name="zip" /> {zh ? "导出 ZIP" : "Export ZIP"}
+          {count !== set.slides.length ? ` (${count})` : ""}
         </button>
       </div>
     </div>
@@ -455,6 +496,7 @@ export function SetExportPanel({
 
 /** The Export popover: Image or Video/GIF tabs. */
 export function ExportPopover({ onDone }: { onDone?: () => void }) {
+  const zh = useZh();
   const app = useApp();
   const mode = useUi((s) => s.mode);
   const kind = useUi((s) => s.exportSettings.kind);
@@ -464,19 +506,19 @@ export function ExportPopover({ onDone }: { onDone?: () => void }) {
   return (
     <div>
       <div className="export-head">
-        <h2>Export</h2>
+        <h2>{zh ? "导出" : "Export"}</h2>
         <Segmented
-          label="Export type"
+          label={zh ? "导出类型" : "Export type"}
           role="tablist"
           value={tab}
           onChange={(v) => app.setExportSettings({ kind: v })}
           options={[
-            { value: "image", label: "Image", icon: <Icon name="image" size="xs" /> },
+            { value: "image", label: zh ? "图片" : "Image", icon: <Icon name="image" size="xs" /> },
             {
               value: "motion",
-              label: "Video",
+              label: zh ? "视频" : "Video",
               icon: <Icon name="film" size="xs" />,
-              title: hasMotion ? "MP4, WebM or GIF" : "Pick a motion first",
+              title: hasMotion ? "MP4 / WebM / GIF" : zh ? "请先选择动效" : "Pick a motion first",
             },
           ]}
         />
@@ -504,22 +546,53 @@ export function useExportPlan(copy = false) {
   );
 }
 
-function FitBadge({ verdict }: { verdict: FitVerdict }) {
+export function FitBadge({ verdict }: { verdict: FitVerdict }) {
+  const zh = useZh();
   if (verdict.kind === "none") return null;
   return (
     <span className={`fit-badge ${verdict.kind}`} data-testid="fit-badge">
       <Icon name={verdict.kind === "fits" ? "check" : "alert"} size="xs" />
-      {verdict.label}
+      {zh
+        ? verdict.label
+            .replace(/^over /, "超过 ")
+            .replace(/^fits /, "符合 ")
+            .replace(/^JPEG to fit /, "已转 JPEG 以适应 ")
+            .replace(/^made smaller to fit /, "已缩小以适应 ")
+            .replace("’s ", " 的 ")
+        : verdict.label}
     </span>
   );
 }
 
 /** Destination chips: each picks format, scale and size for a place. */
+const destinationHints: Record<string, string> = {
+  original: "按照所选倍率和画质导出。",
+  x: "PNG 最长边 4096 px，超出 5 MB 时改用 JPEG。",
+  linkedin: "PNG 最长边 4096 px，超出 5 MB 时改用 JPEG。",
+  instagram: "按 Instagram 保留的 1080 px 宽度导出 JPEG。",
+  producthunt: "按 1270 × 760 展示尺寸的两倍导出 PNG。",
+  readme: "适合 GitHub README 的 PNG，最长边 2000 px，限制 10 MB。",
+  chat: "PNG 最长边 2400 px，便于粘贴到聊天与文档中。",
+};
+
+const tokenNames: Record<string, string> = {
+  "{name}": "名称",
+  "{style}": "样式",
+  "{w}": "宽度",
+  "{h}": "高度",
+  "{scale}": "倍率",
+  "{date}": "日期",
+  "{time}": "时间",
+  "{preset}": "尺寸预设",
+  "{n}": "批次序号",
+};
+
 export function DestinationChips() {
+  const zh = useZh();
   const app = useApp();
   const dest = useUi((s) => s.exportSettings.destination);
   return (
-    <div className="dest-chips" role="radiogroup" aria-label="Export for">
+    <div className="dest-chips" role="radiogroup" aria-label={zh ? "导出用途" : "Export for"}>
       {DESTINATIONS.map((d) => (
         <button
           key={d.id}
@@ -527,7 +600,7 @@ export function DestinationChips() {
           role="radio"
           aria-checked={dest === d.id}
           className={`chip dest${dest === d.id ? " on" : " soft"}`}
-          title={d.blurb}
+          title={zh ? destinationHints[d.id] : d.blurb}
           onClick={() => app.setExportSettings({ destination: d.id })}
           onKeyDown={(e) => {
             const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
@@ -544,7 +617,7 @@ export function DestinationChips() {
           data-dest={d.id}
           tabIndex={dest === d.id ? 0 : -1}
         >
-          {d.label}
+          {zh && d.id === "original" ? "原始" : d.label}
         </button>
       ))}
     </div>
@@ -560,6 +633,7 @@ export function ExportPanel({
   compact?: boolean;
   titled?: boolean;
 }) {
+  const zh = useZh();
   const app = useApp();
   const mod = useModKey();
   const settings = useUi((s) => s.exportSettings);
@@ -611,10 +685,10 @@ export function ExportPanel({
     <div className="export-panel">
       {!compact && titled && (
         <div className="export-head">
-          <h2>Export</h2>
+          <h2>{zh ? "导出" : "Export"}</h2>
         </div>
       )}
-      <div className="sub">For</div>
+      <div className="sub">{zh ? "用途" : "For"}</div>
       <DestinationChips />
       <div className="export-summary" data-testid="export-summary">
         <div className="dims">
@@ -625,7 +699,7 @@ export function ExportPanel({
             {outFormat === "jpeg" ? "JPEG" : outFormat.toUpperCase()}
           </span>
           <span className="mono est" data-testid="export-size" aria-live="polite">
-            {est !== null ? formatBytes(est) : "sizing…"}
+            {est !== null ? formatBytes(est) : zh ? "估算中…" : "sizing…"}
           </span>
         </div>
         <div className="why">
@@ -633,24 +707,36 @@ export function ExportPanel({
             <FitBadge verdict={verdict} />
           ) : heavy ? (
             <span className="fit-badge switch">
-              <Icon name="alert" size="xs" /> Over 5 MB: pick X or LinkedIn to fit
+              <Icon name="alert" size="xs" />{" "}
+              {zh
+                ? "超过 5 MB，可选 X 或 LinkedIn 自动适配"
+                : "Over 5 MB: pick X or LinkedIn to fit"}
             </span>
           ) : (
             <span className="blurb">
               {dest.id === "original"
                 ? settings.scale === 0
                   ? plan.autoScale === 1
-                    ? "Auto: your screenshot’s own pixels, nothing upscaled."
-                    : `Auto: ${plan.autoScale}× so text stays crisp on retina screens.`
-                  : `${settings.scale}× the canvas.`
-                : dest.blurb}
+                    ? zh
+                      ? "自动使用截图原始像素，不放大。"
+                      : "Auto: your screenshot’s own pixels, nothing upscaled."
+                    : zh
+                      ? `自动使用 ${plan.autoScale}× 倍率，让高分屏上的文字更清晰。`
+                      : `Auto: ${plan.autoScale}× so text stays crisp on retina screens.`
+                  : zh
+                    ? `以画布尺寸的 ${settings.scale} 倍导出。`
+                    : `${settings.scale}× the canvas.`
+                : zh
+                  ? destinationHints[dest.id]
+                  : dest.blurb}
             </span>
           )}
         </div>
         {ratioBad && dest.ratio && (
           <div className="why">
             <span className="fit-badge switch">
-              <Icon name="alert" size="xs" /> {dest.label} crops this shape
+              <Icon name="alert" size="xs" />{" "}
+              {zh ? `${dest.label} 会裁切该比例的图片` : `${dest.label} crops this shape`}
             </span>
             <button
               type="button"
@@ -660,7 +746,7 @@ export function ExportPanel({
                 if (p) app.setSize(p.size);
               }}
             >
-              {dest.ratio.fixLabel}
+              {zh ? dest.ratio.fixLabel.replace(/^Use /, "使用 ") : dest.ratio.fixLabel}
             </button>
           </div>
         )}
@@ -668,10 +754,10 @@ export function ExportPanel({
       {dest.id === "original" && (
         <>
           <div className="sub" style={{ marginTop: 14 }}>
-            Format
+            {zh ? "格式" : "Format"}
           </div>
           <Segmented<ExportFormat>
-            label="Format"
+            label={zh ? "格式" : "Format"}
             value={settings.format}
             onChange={(format) => app.setExportSettings({ format })}
             options={[
@@ -681,32 +767,36 @@ export function ExportPanel({
             ]}
           />
           <div className="sub" style={{ marginTop: 14 }}>
-            Scale
+            {zh ? "倍率" : "Scale"}
           </div>
           <Segmented
-            label="Scale"
+            label={zh ? "倍率" : "Scale"}
             value={String(settings.scale)}
             onChange={(v) => app.setExportSettings({ scale: Number(v) as ScaleChoice })}
             options={[0, 1, 2, 3, 4].map((s) => ({
               value: String(s),
-              label: s === 0 ? `Auto ${plan.autoScale ?? 1}×` : `${s}×`,
+              label: s === 0 ? `${zh ? "自动" : "Auto"} ${plan.autoScale ?? 1}×` : `${s}×`,
               disabled: s > max,
               title:
                 s === 0
-                  ? "1× when your screenshot is already at full resolution"
+                  ? zh
+                    ? "截图已是完整分辨率时按 1× 导出"
+                    : "1× when your screenshot is already at full resolution"
                   : s > max
-                    ? "Too large for this browser's canvas limit"
+                    ? zh
+                      ? "超出当前浏览器支持的画布尺寸"
+                      : "Too large for this browser's canvas limit"
                     : undefined,
             }))}
           />
           {settings.format === "png" ? (
             <p className="quality-line">
-              Quality <span>Lossless (PNG)</span>
+              {zh ? "画质" : "Quality"} <span>{zh ? "无损 (PNG)" : "Lossless (PNG)"}</span>
             </p>
           ) : (
             <div style={{ marginTop: 10 }}>
               <Slider
-                label="Quality"
+                label={zh ? "画质" : "Quality"}
                 value={Math.round(settings.quality * 100)}
                 min={30}
                 max={100}
@@ -720,16 +810,20 @@ export function ExportPanel({
       {dest.id === "original" && fullLong > COPY_MAX_LONG && (
         <div className="toggle-row">
           <span className="label">
-            Copy at full size
+            {zh ? "按完整尺寸复制" : "Copy at full size"}
             <small>
               {settings.copyFull
-                ? `Copies ${plan.width} × ${plan.height}`
-                : `Copies ${copyPlan.width} × ${copyPlan.height}, light enough to paste`}
+                ? zh
+                  ? `复制 ${plan.width} × ${plan.height}`
+                  : `Copies ${plan.width} × ${plan.height}`
+                : zh
+                  ? `复制 ${copyPlan.width} × ${copyPlan.height}，便于粘贴`
+                  : `Copies ${copyPlan.width} × ${copyPlan.height}, light enough to paste`}
             </small>
           </span>
           <Switch
             checked={settings.copyFull}
-            label="Copy at full size"
+            label={zh ? "按完整尺寸复制" : "Copy at full size"}
             onChange={(v) => app.setExportSettings({ copyFull: v })}
           />
         </div>
@@ -738,11 +832,11 @@ export function ExportPanel({
       {!compact && (
         <>
           <div className="sub" style={{ marginTop: 10 }}>
-            File name
+            {zh ? "文件名" : "File name"}
           </div>
           <div className="input mono-input">
             <label className="sr-only" htmlFor="sc-pattern">
-              File name pattern
+              {zh ? "文件命名规则" : "File name pattern"}
             </label>
             <input
               id="sc-pattern"
@@ -757,7 +851,7 @@ export function ExportPanel({
               type="button"
               className="kbd"
               style={{ cursor: "pointer" }}
-              aria-label="Insert a name token"
+              aria-label={zh ? "插入命名变量" : "Insert a name token"}
               aria-expanded={tokensOpen}
               onClick={() => setTokensOpen((o) => !o)}
             >
@@ -768,7 +862,7 @@ export function ExportPanel({
             open={tokensOpen}
             anchor={tokRef}
             onClose={() => setTokensOpen(false)}
-            label="Name tokens"
+            label={zh ? "命名变量" : "Name tokens"}
             role="menu"
             align="end"
             className="menu"
@@ -785,7 +879,7 @@ export function ExportPanel({
                   <span className="mono" style={{ margin: 0, color: "var(--sc-ink)" }}>
                     {t}
                   </span>
-                  <span className="meta">{d}</span>
+                  <span className="meta">{zh ? tokenNames[t] : d}</span>
                 </button>
               ))}
             </div>
@@ -805,19 +899,25 @@ export function ExportPanel({
                   scale: plan.scale,
                   format: outFormat,
                   now: new Date(),
-                })}, one file per image`
+                })}${zh ? "，每张图片保存为单独文件" : ", one file per image"}`
               : preview}
           </div>
         </>
       )}
       {appstore && fill === "none" && (
         <div className="warn-note">
-          <Icon name="alert" size="sm" /> App Store screenshots can’t be transparent. Pick a
-          background, or export JPEG.
+          <Icon name="alert" size="sm" />{" "}
+          {zh
+            ? "应用商店截图不能透明，请选择背景或导出 JPEG。"
+            : "App Store screenshots can’t be transparent. Pick a background, or export JPEG."}
         </div>
       )}
       {plan.format === "jpeg" && fill === "none" && !appstore && (
-        <p className="note">JPEG has no transparency, so the background becomes white.</p>
+        <p className="note">
+          {zh
+            ? "JPEG 不支持透明背景，透明处将变成白色。"
+            : "JPEG has no transparency, so the background becomes white."}
+        </p>
       )}
       {!compact && !batch && (
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: 8 }}>
@@ -830,7 +930,7 @@ export function ExportPanel({
               onDone?.();
             }}
           >
-            <Icon name="copy" /> Copy
+            <Icon name="copy" /> {zh ? "复制" : "Copy"}
           </button>
           <button
             type="button"
@@ -842,7 +942,7 @@ export function ExportPanel({
               onDone?.();
             }}
           >
-            <Icon name="download" /> Download{" "}
+            <Icon name="download" /> {zh ? "下载" : "Download"}{" "}
             <span className="tag">{mod === "⌘" ? "⌘S" : "Ctrl S"}</span>
           </button>
         </div>
@@ -859,7 +959,7 @@ export function ExportPanel({
                 onDone?.();
               }}
             >
-              <Icon name="copy" /> Copy
+              <Icon name="copy" /> {zh ? "复制" : "Copy"}
             </button>
             <button
               type="button"
@@ -871,7 +971,7 @@ export function ExportPanel({
                 onDone?.();
               }}
             >
-              <Icon name="download" /> Export this image
+              <Icon name="download" /> {zh ? "导出当前图片" : "Export this image"}
             </button>
           </div>
           <button
@@ -885,7 +985,8 @@ export function ExportPanel({
               onDone?.();
             }}
           >
-            <Icon name="zip" /> Export all ({batch.items.length}) <span className="tag">ZIP</span>
+            <Icon name="zip" /> {zh ? "全部导出" : "Export all"} ({batch.items.length}){" "}
+            <span className="tag">ZIP</span>
           </button>
           {BatchController.canSaveToFolder() && (
             <button
@@ -898,7 +999,8 @@ export function ExportPanel({
                 onDone?.();
               }}
             >
-              <Icon name="folder" size="xs" /> Save into a folder instead
+              <Icon name="folder" size="xs" />{" "}
+              {zh ? "改为保存到文件夹" : "Save into a folder instead"}
             </button>
           )}
         </div>
@@ -912,6 +1014,7 @@ export function ExportPanel({
 // ---------------------------------------------------------------------------
 
 function MoreMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; open: boolean }) {
+  const zh = useZh();
   const app = useApp();
   const hasContent = useUi((s) => s.hasContent);
   const mode = useUi((s) => s.mode);
@@ -927,14 +1030,14 @@ function MoreMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
       open={open}
       anchor={anchor}
       onClose={close}
-      label="More"
+      label={zh ? "更多" : "More"}
       role="dialog"
       align="end"
       className="menu"
       width={280}
     >
       <div onKeyDown={menuKeys}>
-        <div role="menu" aria-label="File">
+        <div role="menu" aria-label={zh ? "文件" : "File"}>
           <button
             type="button"
             role="menuitem"
@@ -943,7 +1046,8 @@ function MoreMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
               openFilesPicker((f) => void app.importFiles(f, { source: "file" }), ACCEPT_ATTRIBUTE),
             )}
           >
-            <Icon name="image" size="sm" /> Open image… <span className="meta mono">⌘O</span>
+            <Icon name="image" size="sm" /> {zh ? "打开图片…" : "Open image…"}{" "}
+            <span className="meta mono">⌘O</span>
           </button>
           {mode === "screenshot" && (
             <button
@@ -958,7 +1062,7 @@ function MoreMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
                 ),
               )}
             >
-              <Icon name="plus" size="sm" /> Add images…
+              <Icon name="plus" size="sm" /> {zh ? "添加图片…" : "Add images…"}
             </button>
           )}
           {mode === "screenshot" && canPickFolder() && (
@@ -973,7 +1077,7 @@ function MoreMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
                 ),
               )}
             >
-              <Icon name="folder" size="sm" /> Add a folder…
+              <Icon name="folder" size="sm" /> {zh ? "添加文件夹…" : "Add a folder…"}
             </button>
           )}
           <button
@@ -982,7 +1086,7 @@ function MoreMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
             className="menu-item"
             onClick={run(() => void app.pasteFromClipboard())}
           >
-            <Icon name="clipboard" size="sm" /> Paste from clipboard{" "}
+            <Icon name="clipboard" size="sm" /> {zh ? "从剪贴板粘贴" : "Paste from clipboard"}{" "}
             <span className="meta mono">⌘V</span>
           </button>
           <button
@@ -992,7 +1096,7 @@ function MoreMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
             disabled={recents === 0}
             onClick={run(() => app.ui.set({ modal: "recents" }))}
           >
-            <Icon name="clock" size="sm" /> Recent designs
+            <Icon name="clock" size="sm" /> {zh ? "最近作品" : "Recent designs"}
             <span className="meta mono">{recents || ""}</span>
           </button>
           <div className="menu-sep" role="separator" />
@@ -1003,7 +1107,7 @@ function MoreMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
             disabled={!hasContent}
             onClick={run(() => void app.saveProject())}
           >
-            <Icon name="save" size="sm" /> Save project file
+            <Icon name="save" size="sm" /> {zh ? "保存项目文件" : "Save project file"}
           </button>
           <button
             type="button"
@@ -1016,7 +1120,7 @@ function MoreMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
               ),
             )}
           >
-            <Icon name="folder" size="sm" /> Open project file…
+            <Icon name="folder" size="sm" /> {zh ? "打开项目文件…" : "Open project file…"}
           </button>
           <div className="menu-sep" role="separator" />
           <button
@@ -1025,25 +1129,24 @@ function MoreMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
             className="menu-item"
             onClick={run(() => app.ui.set({ modal: "shortcuts" }))}
           >
-            <Icon name="keyboard" size="sm" /> Keyboard shortcuts{" "}
+            <Icon name="keyboard" size="sm" /> {zh ? "快捷键" : "Keyboard shortcuts"}{" "}
             <span className="meta mono">?</span>
           </button>
         </div>
-        <div className="menu-label">Theme</div>
+        <div className="menu-label">{zh ? "主题" : "Theme"}</div>
         <div style={{ padding: "0 6px 6px" }}>
           <Segmented
-            label="Theme"
+            label={zh ? "主题" : "Theme"}
             value={theme}
             onChange={(v) => setTheme(v)}
             options={[
-              { value: "system", label: "System", icon: <Icon name="monitor" size="xs" /> },
-              { value: "light", label: "Light", icon: <Icon name="sun" size="xs" /> },
-              { value: "dark", label: "Dark", icon: <Icon name="moon" size="xs" /> },
+              { value: "light", label: zh ? "浅色" : "Light", icon: <Icon name="sun" size="xs" /> },
+              { value: "dark", label: zh ? "深色" : "Dark", icon: <Icon name="moon" size="xs" /> },
             ]}
           />
         </div>
         <div className="menu-sep" role="separator" />
-        <div role="menu" aria-label="Project">
+        <div role="menu" aria-label={zh ? "项目" : "Project"}>
           <Link
             role="menuitem"
             className="menu-item"
@@ -1051,40 +1154,35 @@ function MoreMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
             prefetch={false}
             onClick={close}
           >
-            <LogoMark className="i-sm" /> About Shotcandy
+            <LogoMark className="i-sm" /> {zh ? "关于 MindHolt Mock" : "About MindHolt Mock"}
           </Link>
           <a
             role="menuitem"
             className="menu-item"
-            href={GITHUB_URL}
+            href={MINDHOLT_HUB_URL}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
-            <Icon name="github" size="sm" /> Source on GitHub
+            <Icon name="arrow" size="sm" />{" "}
+            {zh ? "MindHolt 主站" : "MindHolt Studio (mindholt.com)"}
           </a>
           <a
             role="menuitem"
             className="menu-item"
-            href={INKOUT_URL}
+            href={LICENSES_URL}
             target="_blank"
-            rel="noopener"
-            style={{ color: "var(--sc-accent-text)", fontWeight: 700 }}
-            data-umami-event="inkout-click"
-            data-umami-event-from="menu"
+            rel="noopener noreferrer"
           >
-            <Icon name="lock" size="sm" style={{ color: "var(--sc-accent-text)" }} /> Hide private
-            info with Inkout
+            <Icon name="code" size="sm" /> {zh ? "许可与源码说明" : "Licenses & source notices"}
           </a>
           <a
             role="menuitem"
-            className="menu-item mac-only"
-            href={REELBIRD_URL}
+            className="menu-item"
+            href={UPSTREAM_URL}
             target="_blank"
-            rel="noopener"
-            data-umami-event="reelbird-click"
-            data-umami-event-from="menu"
+            rel="noopener noreferrer"
           >
-            <Icon name="film" size="sm" /> Record your screen with Reelbird
+            <Icon name="code" size="sm" /> {zh ? "上游项目" : "Upstream"}: btahir/shotcandy (MIT)
           </a>
         </div>
       </div>
@@ -1097,6 +1195,7 @@ function MoreMenu({ anchor, open }: { anchor: RefObject<HTMLElement | null>; ope
 // ---------------------------------------------------------------------------
 
 export function Header() {
+  const zh = useZh();
   const app = useApp();
   const mod = useModKey();
   const canUndo = useScene((s) => s.canUndo);
@@ -1122,6 +1221,7 @@ export function Header() {
       : `${m.format.toUpperCase()} · ${m.videoRes === 2160 ? "4K" : `${m.videoRes}p`}`;
   const plan = useExportPlan();
   const tag = exportTag(plan, getDestination(settings.destination), settings.scale);
+  const theme = useThemePref();
   const moreRef = useRef<HTMLButtonElement>(null);
   const exportRef = useRef<HTMLButtonElement>(null);
   const mainRef = useRef<HTMLButtonElement>(null);
@@ -1138,19 +1238,37 @@ export function Header() {
         className="brand"
         href="/about/"
         prefetch={false}
-        aria-label="Shotcandy — about this project"
+        aria-label={zh ? "关于 MindHolt Mock" : "MindHolt Mock — about this project"}
       >
         <LogoMark className="mark" />
-        <span className="word">shotcandy</span>
+        <span className="word">MindHolt Mock</span>
       </Link>
+      <a
+        href={MINDHOLT_HUB_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="chip soft"
+        style={{
+          height: 26,
+          padding: "0 8px",
+          fontSize: 11,
+          fontFamily: "var(--sc-font-mono)",
+          borderRadius: 6,
+          border: "1px solid var(--sc-line)",
+          textDecoration: "none",
+        }}
+        aria-label={zh ? "返回 MindHolt 主站（新窗口）" : "Back to MindHolt Studio (mindholt.com)"}
+      >
+        mindholt.com ↗
+      </a>
       <ModeSwitch />
       <div className="centre">{mode === "appstore" ? <SetChip /> : <SizeChip />}</div>
       <div className="spacer" />
       <button
         type="button"
         className="icon-btn"
-        aria-label={undoLabel ? `Undo ${undoLabel} (⌘Z)` : "Undo (⌘Z)"}
-        title={undoLabel ? `Undo ${undoLabel} (⌘Z)` : "Undo (⌘Z)"}
+        aria-label={zh ? "撤销 (⌘Z)" : undoLabel ? `Undo ${undoLabel} (⌘Z)` : "Undo (⌘Z)"}
+        title={zh ? "撤销 (⌘Z)" : undoLabel ? `Undo ${undoLabel} (⌘Z)` : "Undo (⌘Z)"}
         disabled={!canUndo}
         onClick={() => app.store.undo()}
       >
@@ -1159,18 +1277,44 @@ export function Header() {
       <button
         type="button"
         className="icon-btn"
-        aria-label={redoLabel ? `Redo ${redoLabel} (⇧⌘Z)` : "Redo (⇧⌘Z)"}
-        title={redoLabel ? `Redo ${redoLabel} (⇧⌘Z)` : "Redo (⇧⌘Z)"}
+        aria-label={zh ? "重做 (⇧⌘Z)" : redoLabel ? `Redo ${redoLabel} (⇧⌘Z)` : "Redo (⇧⌘Z)"}
+        title={zh ? "重做 (⇧⌘Z)" : redoLabel ? `Redo ${redoLabel} (⇧⌘Z)` : "Redo (⇧⌘Z)"}
         disabled={!canRedo}
         onClick={() => app.store.redo()}
       >
         <Icon name="redo" />
       </button>
+      <LanguageButton />
+      <button
+        type="button"
+        className="icon-btn"
+        aria-label={
+          zh
+            ? theme === "dark"
+              ? "切换到浅色模式"
+              : "切换到深色模式"
+            : theme === "dark"
+              ? "Switch to Light Warm Stone theme"
+              : "Switch to Dark Obsidian theme"
+        }
+        title={
+          zh
+            ? theme === "dark"
+              ? "浅色模式"
+              : "深色模式"
+            : theme === "dark"
+              ? "Light mode"
+              : "Dark mode"
+        }
+        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+      >
+        <Icon name={theme === "dark" ? "sun" : "moon"} size="sm" />
+      </button>
       <button
         ref={moreRef}
         type="button"
         className="icon-btn"
-        aria-label="More"
+        aria-label={zh ? "更多" : "More"}
         aria-haspopup="menu"
         aria-expanded={popover === "more"}
         onClick={() => app.ui.set({ popover: popover === "more" ? null : "more" })}
@@ -1186,16 +1330,25 @@ export function Header() {
         aria-busy={copyState === "busy"}
         data-copy-anchor
         data-testid="copy"
-        title={hasContent ? "Copy image (⌘C)" : "Paste a screenshot first"}
+        title={
+          zh
+            ? hasContent
+              ? "复制图片 (⌘C)"
+              : "请先粘贴截图"
+            : hasContent
+              ? "Copy image (⌘C)"
+              : "Paste a screenshot first"
+        }
         onClick={(e) => app.copy(e.currentTarget)}
       >
         {copyState === "done" ? (
           <>
-            <Icon name="check" /> Copied
+            <Icon name="check" /> {zh ? "已复制" : "Copied"}
           </>
         ) : (
           <>
-            <Icon name="copy" /> Copy <span className="kbd">{mod === "⌘" ? "⌘C" : "Ctrl C"}</span>
+            <Icon name="copy" /> {zh ? "复制" : "Copy"}{" "}
+            <span className="kbd">{mod === "⌘" ? "⌘C" : "Ctrl C"}</span>
           </>
         )}
       </button>
@@ -1208,18 +1361,26 @@ export function Header() {
           aria-busy={!!motionJob || exportBusy}
           data-testid="export"
           title={
-            hasContent
-              ? motionKind
-                ? "Export the clip (⌘S)"
-                : batch
-                  ? "Export all images (⌘S)"
-                  : "Download (⌘S)"
-              : "Paste a screenshot first"
+            zh
+              ? hasContent
+                ? "导出 (⌘S)"
+                : "请先粘贴截图"
+              : hasContent
+                ? motionKind
+                  ? "Export the clip (⌘S)"
+                  : batch
+                    ? "Export all images (⌘S)"
+                    : "Download (⌘S)"
+                : "Paste a screenshot first"
           }
           onClick={(e) => void app.download(e.currentTarget)}
         >
           <Icon name={motionKind ? "film" : "download"} />{" "}
-          {batch && !motionKind ? `Export all (${batch.items.length})` : "Export"}{" "}
+          {batch && !motionKind
+            ? `${zh ? "全部导出" : "Export all"} (${batch.items.length})`
+            : zh
+              ? "导出"
+              : "Export"}{" "}
           {hasContent && (
             <span className="tag">
               {batchJob ? (
@@ -1237,9 +1398,11 @@ export function Header() {
               ) : mode === "appstore" ? (
                 `ZIP · ${settings.format === "jpeg" ? "JPG" : "PNG"}`
               ) : slow && exportBusy ? (
-                <span className="ring-spinner" aria-label="Exporting" />
+                <span className="ring-spinner" aria-label={zh ? "导出中" : "Exporting"} />
               ) : motionKind ? (
                 motionTag
+              ) : zh ? (
+                tag.replace("Auto", "自动")
               ) : (
                 tag
               )}
@@ -1250,7 +1413,7 @@ export function Header() {
           ref={exportRef}
           type="button"
           className={`btn btn-primary${popover === "export" ? " pressed" : ""}`}
-          aria-label="Export options (⇧⌘S)"
+          aria-label={zh ? "导出选项 (⇧⌘S)" : "Export options (⇧⌘S)"}
           aria-haspopup="dialog"
           aria-expanded={popover === "export"}
           disabled={!hasContent}
@@ -1264,12 +1427,30 @@ export function Header() {
         open={popover === "export"}
         anchor={exportRef}
         onClose={() => app.ui.set({ popover: null })}
-        label="Export options"
+        label={zh ? "导出选项" : "Export options"}
         align="end"
         width={348}
       >
         {popover === "export" && <ExportPopover onDone={() => app.ui.set({ popover: null })} />}
       </Popover>
     </header>
+  );
+}
+
+export function LanguageButton() {
+  const zh = useZh();
+  const label = zh ? "Switch to English" : "切换到中文";
+  return (
+    <button
+      type="button"
+      className="icon-btn"
+      data-testid="language"
+      aria-label={label}
+      title={label}
+      onClick={toggleLanguage}
+      style={{ fontSize: 12, fontWeight: 600, whiteSpace: "nowrap" }}
+    >
+      {zh ? "EN" : "中文"}
+    </button>
   );
 }

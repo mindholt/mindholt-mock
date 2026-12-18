@@ -4,11 +4,11 @@ import { COMPARE_CHECKED, TOOLS } from "@/config/compare";
 import { STYLE_PRESETS } from "@/engine/presets/styles";
 
 const N = STYLE_PRESETS.length;
-const DESC = `Add a background, shadow and frame to any screenshot in seconds. ${N} styles, one image or a whole folder. Free, open source, runs in your browser.`;
+const DESC = `Add a background, shadow and frame to a screenshot in your browser. Choose from ${N} styles for one image or a whole folder.`;
 
 export const metadata = pageMetadata({
   path: "/screenshot-beautifier/",
-  title: "Screenshot beautifier: free, no upload · Shotcandy",
+  title: "Browser screenshot beautifier · MindHolt Mock",
   social: "The free screenshot beautifier that stays in your browser",
   description: DESC,
   image: "/og/screenshot-beautifier.png",
@@ -163,7 +163,7 @@ const d: ToolPageData = {
   compare: {
     title: "Screenshot beautifiers compared",
     intro:
-      "There are good tools in this space. Here's how Shotcandy lines up with three popular ones on the things people usually ask about.",
+      "There are good tools in this space. Here's how MindHolt Mock lines up with three popular ones on the things people usually ask about.",
     tools: [TOOLS.shotcandy, TOOLS.shots, TOOLS.pika, TOOLS.studio],
     rows: [
       {
@@ -178,14 +178,6 @@ const d: ToolPageData = {
       {
         feature: "Account",
         values: ["None", "Needed for video export", "Only for paid features", "None"],
-      },
-      {
-        feature: "Image stays on your device",
-        values: ["Yes", "Not stated", "Yes, it says so", "Yes, it says so"],
-      },
-      {
-        feature: "Open source",
-        values: ["Yes, MIT", "No", "Free features only, custom licence", "Yes, Apache 2.0"],
       },
       {
         feature: "Many screenshots at once",
@@ -216,11 +208,11 @@ const d: ToolPageData = {
     ],
     [
       "Is it really free?",
-      "Yes. Every feature is free, and the small corner credit is one click off. Shotcandy is open source under the MIT license.",
+      "Yes. The editor is free to use and the optional corner credit is off by default.",
     ],
     [
-      "Are my screenshots uploaded anywhere?",
-      "No. Everything happens in your browser tab. There is no server and no account.",
+      "Where are screenshots processed?",
+      "Your browser renders the design and generates the export. No account is required.",
     ],
     [
       "Does it work with screen recordings?",

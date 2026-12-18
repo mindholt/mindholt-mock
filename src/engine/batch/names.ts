@@ -65,7 +65,7 @@ export interface BatchFileVars {
  * the original name and {n} as the position.
  */
 export function batchFileName(pattern: string, v: BatchFileVars): string {
-  const name = sanitizeFilename(baseName(v.source)) || "shotcandy";
+  const name = sanitizeFilename(baseName(v.source)) || "mindholt-mock";
   const p = !pattern || pattern === DEFAULT_FILENAME_PATTERN ? "{name}" : pattern;
   return formatFilename(p, {
     name,
@@ -88,5 +88,5 @@ export function uniqueNames(names: readonly string[], taken: Set<string> = new S
 /** "shotcandy-12-images-2026-09-29". */
 export function batchArchiveName(count: number, now: Date): string {
   const pad = (x: number) => String(x).padStart(2, "0");
-  return `shotcandy-${count}-${count === 1 ? "image" : "images"}-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  return `mindholt-mock-${count}-${count === 1 ? "image" : "images"}-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }

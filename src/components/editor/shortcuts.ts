@@ -20,6 +20,7 @@ const PAD_CYCLE = [40, 80, 120, 160, 0];
 export function useShortcuts(app: EditorApp) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector("dialog[open]")) return;
       const ui = app.ui.get();
       const mod = e.metaKey || e.ctrlKey;
       const typing = isTypingTarget(e.target);
@@ -181,6 +182,7 @@ export function useShortcuts(app: EditorApp) {
     };
 
     const onPaste = (e: ClipboardEvent) => {
+      if (document.querySelector("dialog[open]")) return;
       if (isTypingTarget(e.target)) return;
       if (app.ui.get().modal) return;
       const dt = e.clipboardData;

@@ -1,41 +1,35 @@
 "use client";
 /**
- * Theme preference: "system" (default, follows prefers-color-scheme), "light"
- * or "dark". A forced theme sets data-theme on <html>; the inline script in
- * the root layout applies it before first paint so there is no flash.
+ * Theme preference: "light" (MindHolt Warm Stone default) or "dark" (Obsidian).
+ * Persisted to localStorage and applied via data-theme on <html>.
  */
 import { useSyncExternalStore } from "react";
 
-export type ThemePref = "system" | "light" | "dark";
-const KEY = "shotcandy:theme";
+export type ThemePref = "light" | "dark";
+const KEY = "mindholt-mock:theme";
 const listeners = new Set<() => void>();
 
 function read(): ThemePref {
   try {
     const t = localStorage.getItem(KEY);
-    return t === "light" || t === "dark" ? t : "system";
+    return t === "dark" ? "dark" : "light";
   } catch {
-    return "system";
+    return "light";
   }
 }
 
 export function setTheme(pref: ThemePref): void {
   try {
-    if (pref === "system") localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, pref);
+    localStorage.setItem(KEY, pref);
   } catch {
     /* private mode: theme still applies for this page view */
   }
-  const root = document.documentElement;
-  if (pref === "system") delete root.dataset.theme;
-  else root.dataset.theme = pref;
+  document.documentElement.dataset.theme = pref;
   for (const l of listeners) l();
 }
 
 export function resolvedTheme(): "light" | "dark" {
-  const forced = document.documentElement.dataset.theme;
-  if (forced === "light" || forced === "dark") return forced;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
 export function useThemePref(): ThemePref {
@@ -45,11 +39,10 @@ export function useThemePref(): ThemePref {
       return () => listeners.delete(cb);
     },
     read,
-    () => "system",
+    () => "light",
   );
 }
 
-/** Cycle system -> light -> dark -> system. */
 export function nextTheme(p: ThemePref): ThemePref {
-  return p === "system" ? "light" : p === "light" ? "dark" : "system";
+  return p === "dark" ? "light" : "dark";
 }

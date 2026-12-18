@@ -112,21 +112,22 @@ import {
 } from "@/engine/batch/batch";
 import { type PickedFile, fileKind } from "@/engine/input/files";
 import { planImport } from "@/engine/batch/plan";
-import { APP_VERSION, REELBIRD_URL, SHORTS_GENERATOR_URL } from "@/config/site";
+import { APP_VERSION } from "@/config/site";
+import { createMindHoltShowcaseBlob } from "@/lib/mindholt-showcase";
 import { loadCanvasFonts, registerBrandFonts } from "@/lib/fonts";
 import { GHOST_H, GHOST_ID, GHOST_W, loadGhost } from "@/lib/ghost";
 import { createStore, type Store } from "@/lib/store";
 import { ThumbService } from "@/lib/thumbs/service";
 import { sprinkle } from "@/lib/sprinkles";
-import { track } from "@/lib/analytics";
 import { HANDOFF_NAMES_KEY, parseHandoff } from "@/lib/handoff";
 import type { LayoutId } from "@/engine/scene/types";
-import { isMacDesktop, prefersReducedMotion } from "@/lib/platform";
+import { prefersReducedMotion } from "@/lib/platform";
 import { VideoPreview } from "./video-preview";
 import { type Mode, initialCodeScene, initialPostScene, modeForScene } from "./modes";
 import { APPSTORE_SET_KEY, SetController } from "./appstore";
 import { BATCH_KEY, BatchController } from "./batch";
 import { ScreensController } from "./screens";
+import { templatePatch } from "./template-look";
 import { orientationOf, shuffleComposition, suitedStyles } from "./shuffle";
 import {
   COPY_MAX_LONG,
@@ -304,7 +305,7 @@ export function defaultExportSettings(): ExportSettings {
     pattern: DEFAULT_FILENAME_PATTERN,
     kind: "image",
     motion: { ...DEFAULT_MOTION_EXPORT },
-    watermark: true,
+    watermark: false,
   };
 }
 
@@ -332,7 +333,7 @@ function loadSettings(): ExportSettings {
         (p.v ?? 0) < 3
           ? { ...loadMotionSettings(p.motion), gifSize: 640, gifFps: 15 }
           : loadMotionSettings(p.motion),
-      watermark: p.watermark !== false,
+      watermark: p.watermark === true,
     };
   } catch {
     return d;
@@ -633,6 +634,7 @@ export class EditorApp {
     this.ui.set({ persistent: this.db?.persistent ?? false, dbReady: true });
     void this.refreshPresets();
     void this.refreshRecents();
+    if (window.location.hash === "#image-studio" && window.opener) return;
     await this.restoreBatch();
     if (this.disposed) return;
 
@@ -661,6 +663,16 @@ export class EditorApp {
       await this.openHandoff(handoff.open);
     } else if (sample) {
       await this.loadSample(sample);
+    } else if (!modeParam && !this.ui.get().hasContent) {
+      const showcase = await createMindHoltShowcaseBlob();
+      if (showcase && !this.disposed && !this.ui.get().hasContent) {
+        const file = new File([showcase], "mindholt-studio.png", { type: "image/png" });
+        await this.loadBlob(file, { source: "showcase" });
+        if (!style) {
+          this.applyStyle("paper", { history: false });
+          this.store.reset(this.scene);
+        }
+      }
     }
   }
 
@@ -809,7 +821,8 @@ export class EditorApp {
       this.toast({
         kind: "error",
         title: "Couldn't read that file",
-        detail: "Shotcandy opens PNG, JPEG or WebP screenshots and MP4, MOV or WebM recordings.",
+        detail:
+          "MindHolt Mock opens PNG, JPEG or WebP screenshots and MP4, MOV or WebM recordings.",
         prose: true,
       });
       return false;
@@ -1365,6 +1378,17 @@ export class EditorApp {
     }
   }
 
+  /** Off-screen variants may reference a backdrop that has never appeared on stage. */
+  async ensureSceneAssets(scene: Scene): Promise<void> {
+    this.ensureBuiltins(scene);
+    for (const id of sceneAssetIds(scene)) {
+      if (this.library.has(id)) continue;
+      if (isBuiltinAssetId(id)) await this.builtinLoads.get(id);
+      else await this.loadStoredAsset(id);
+      if (!this.library.has(id)) throw new Error(`Missing scene asset: ${id}`);
+    }
+  }
+
   // ------------------------------------------------------------------ styles
   applyStyle(id: string, opts: { history?: boolean } = {}): void {
     const builtin = getStylePreset(id);
@@ -1372,9 +1396,13 @@ export class EditorApp {
     const patch: StylePatch | undefined = builtin?.patch ?? custom?.patch;
     if (!patch) return;
     this.userPickedStyle = true;
-    this.store.update((s) => applyStylePatch(s, patch, id), {
-      ...(opts.history === false ? { transient: true } : {}),
-    });
+    const screenshot = this.ui.get().mode === "screenshot";
+    this.store.update(
+      (s) => applyStylePatch(s, screenshot ? templatePatch(id, patch, s) : patch, id),
+      {
+        ...(opts.history === false ? { transient: true } : {}),
+      },
+    );
     if (this.ui.get().hasContent) this.ui.set((s) => ({ xfade: s.xfade + 1 }));
   }
 
@@ -1460,13 +1488,25 @@ export class EditorApp {
       ? (getStylePreset(id)?.patch ?? this.ui.get().customPresets.find((p) => p.id === id)?.patch)
       : undefined;
     if (!patch) return true;
-    const applied = applyStylePatch(s, patch);
+    const applied = applyStylePatch(
+      s,
+      this.ui.get().mode === "screenshot" ? templatePatch(id!, patch, s) : patch,
+    );
     return JSON.stringify(extractStylePatch(applied)) !== JSON.stringify(extractStylePatch(s));
   }
 
   // ------------------------------------------------------------------ update
   set(path: (string | number)[], value: unknown, coalesce?: string): void {
     this.store.update((s) => setIn(s, path, value), { coalesce: coalesce ?? path.join(".") });
+  }
+
+  setFrame(id: string): void {
+    if (this.scene.card.frame.id === id) return;
+    this.store.update((scene) => ({
+      ...scene,
+      card: { ...scene.card, frame: { ...scene.card.frame, id } },
+      meta: { ...scene.meta, stylePresetId: undefined },
+    }));
   }
 
   setSize(size: CanvasSize): void {
@@ -2118,21 +2158,6 @@ export class EditorApp {
         detail: `${r.duration.toFixed(1)} s · ${r.width} × ${r.height} · ${r.fps} fps · ${formatBytes(r.blob.size)}${r.warnings?.length ? `. ${r.warnings.join(" ")}` : ""}`,
         thumb: await this.posterUrl(scene),
         duration: 4200,
-        action: isMacDesktop()
-          ? {
-              label: "Record with Reelbird",
-              run: () => {
-                track("reelbird-click", { from: "video-export" });
-                window.open(REELBIRD_URL, "_blank", "noopener");
-              },
-            }
-          : {
-              label: "Try Shorts Generator",
-              run: () => {
-                track("shortsgenerator-click", { from: "video-export" });
-                window.open(SHORTS_GENERATOR_URL, "_blank", "noopener");
-              },
-            },
       });
       this.announce(`Saved ${name}`);
     } catch (e) {
@@ -2314,12 +2339,13 @@ export class EditorApp {
     return this.ui.get().exportSettings.watermark && this.ui.get().mode !== "appstore";
   }
 
-  runExport(
+  async runExport(
     format: ExportFormat,
     scale: number,
     quality?: number,
     scene: Scene = this.exportTarget(),
   ): Promise<ExportResult> {
+    await this.ensureSceneAssets(scene);
     // A recording's still is its frame at the trim start, at full size.
     const clip = sceneClip(scene);
     const assets = this.exportAssets(scene).map((a) =>
@@ -2609,7 +2635,7 @@ export class EditorApp {
       };
       if (typeof nav.share === "function" && nav.canShare?.({ files: [file] })) {
         try {
-          await nav.share({ files: [file], title: "Shotcandy image" });
+          await nav.share({ files: [file], title: "MindHolt Mock image" });
           this.ui.set({ mobileExport: false });
           return;
         } catch (e) {
@@ -2660,7 +2686,7 @@ export class EditorApp {
           .map((a) => ({ id: a.id, blob: a.blob, width: a.width, height: a.height })),
         { appVersion: APP_VERSION, now: new Date(), batch: doc },
       );
-      const name = `shotcandy-${doc.items.length}-images.shotcandy`;
+      const name = `mindholt-mock-${doc.items.length}-images.shotcandy`;
       downloadBlob(await projectToBlob(file), name);
       this.toast({
         kind: "info",
@@ -2686,7 +2712,7 @@ export class EditorApp {
         .map((a) => ({ id: a.id, blob: a.blob, width: a.width, height: a.height })),
       { appVersion: APP_VERSION, now: new Date() },
     );
-    const name = `${scene.meta.name || "shotcandy"}-${scene.meta.stylePresetId ?? "design"}.shotcandy`;
+    const name = `${scene.meta.name || "mindholt-mock"}-${scene.meta.stylePresetId ?? "design"}.shotcandy`;
     downloadBlob(await projectToBlob(file), name);
     this.toast({ kind: "info", title: "Project saved", detail: name });
   }
@@ -2764,7 +2790,7 @@ export class EditorApp {
     }
   }
 
-  async savePreset(name?: string): Promise<PresetRecord | null> {
+  async savePreset(name?: string, { select = true } = {}): Promise<PresetRecord | null> {
     const s = this.scene;
     const now = Date.now();
     const base = styleName(s.meta.stylePresetId, this.ui.get().customPresets);
@@ -2776,12 +2802,22 @@ export class EditorApp {
       createdAt: now,
       updatedAt: now,
     };
+    if (this.db) {
+      try {
+        await this.db.presets.put(rec);
+      } catch (error) {
+        console.error("Could not save style", error);
+        this.toast({ kind: "error", title: "Could not save style. Check browser storage." });
+        return null;
+      }
+    }
     // Keep the list reactive even without IndexedDB.
     this.ui.set((u) => ({ customPresets: [rec, ...u.customPresets] }));
-    if (this.db) await this.db.presets.put(rec).catch(() => undefined);
-    this.store.update((sc) => ({ ...sc, meta: { ...sc.meta, stylePresetId: rec.id } }), {
-      transient: true,
-    });
+    if (select && this.scene === s) {
+      this.store.update((sc) => ({ ...sc, meta: { ...sc.meta, stylePresetId: rec.id } }), {
+        transient: true,
+      });
+    }
     this.announce(`Saved style ${rec.name}`);
     return rec;
   }

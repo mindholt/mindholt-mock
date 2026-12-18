@@ -3,6 +3,7 @@ import { Fragment } from "react";
 import { Icon, type IconName } from "../icons";
 import type { Tool } from "./app";
 import { useApp, useUi } from "./context";
+import { useZh } from "./language";
 
 export const TOOLS: { id: Tool; label: string; key: string; icon: IconName }[] = [
   { id: "select", label: "Select", key: "V", icon: "cursor" },
@@ -15,22 +16,29 @@ export const TOOLS: { id: Tool; label: string; key: string; icon: IconName }[] =
 /** Floating annotation tool dock (desktop). */
 export function Dock() {
   const app = useApp();
+  const zh = useZh();
+  const labels = ["选择", "文字", "箭头", "高亮", "遮挡"];
   const tool = useUi((s) => s.tool);
   return (
-    <div className="dock" role="toolbar" aria-label="Annotation tools" data-testid="dock">
+    <div
+      className="dock"
+      role="toolbar"
+      aria-label={zh ? "标注工具" : "Annotation tools"}
+      data-testid="dock"
+    >
       {TOOLS.map((t, i) => (
         <Fragment key={t.id}>
           {i === 1 && <span className="div" aria-hidden="true" />}
           <button
             type="button"
             className={`tool has-tip${tool === t.id ? " on" : ""}`}
-            aria-label={`${t.label} (${t.key})`}
+            aria-label={`${zh ? labels[i] : t.label} (${t.key})`}
             aria-pressed={tool === t.id}
             onClick={() => app.setTool(t.id)}
           >
             <Icon name={t.icon} />
             <span className="tip" aria-hidden="true">
-              {t.label} <span className="kbd">{t.key}</span>
+              {zh ? labels[i] : t.label} <span className="kbd">{t.key}</span>
             </span>
           </button>
         </Fragment>
@@ -48,15 +56,16 @@ export function stepZoom(current: number, dir: 1 | -1): number {
 
 export function ZoomControl({ disabled }: { disabled?: boolean }) {
   const app = useApp();
+  const zh = useZh();
   const zoom = useUi((s) => s.zoom);
   const fit = useUi((s) => s.fitZoom);
   const z = zoom ?? fit;
   return (
-    <div className="zoom" role="group" aria-label="Zoom">
+    <div className="zoom" role="group" aria-label={zh ? "缩放" : "Zoom"}>
       <button
         type="button"
         className="icon-btn"
-        aria-label="Zoom out (⌘−)"
+        aria-label={zh ? "缩小 (⌘−)" : "Zoom out (⌘−)"}
         disabled={disabled}
         onClick={() => app.ui.set({ zoom: stepZoom(z, -1) })}
       >
@@ -66,8 +75,12 @@ export function ZoomControl({ disabled }: { disabled?: boolean }) {
         type="button"
         className="zval mono"
         disabled={disabled}
-        aria-label={`Zoom ${Math.round(z * 100)}%. Fit to stage (⌘0)`}
-        title="Fit (⌘0)"
+        aria-label={
+          zh
+            ? `缩放 ${Math.round(z * 100)}%，适应画布 (⌘0)`
+            : `Zoom ${Math.round(z * 100)}%. Fit to stage (⌘0)`
+        }
+        title={zh ? "适应画布 (⌘0)" : "Fit (⌘0)"}
         onClick={() => app.ui.set({ zoom: null, pan: { x: 0, y: 0 } })}
       >
         {disabled ? "–" : `${Math.round(z * 100)}%`}
@@ -75,7 +88,7 @@ export function ZoomControl({ disabled }: { disabled?: boolean }) {
       <button
         type="button"
         className="icon-btn"
-        aria-label="Zoom in (⌘+)"
+        aria-label={zh ? "放大 (⌘+)" : "Zoom in (⌘+)"}
         disabled={disabled}
         onClick={() => app.ui.set({ zoom: stepZoom(z, 1) })}
       >

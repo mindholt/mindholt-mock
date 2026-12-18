@@ -7,11 +7,11 @@ import { STYLE_PRESETS } from "@/engine/presets/styles";
 import { jsonLd, webPageGraph } from "@/lib/jsonld";
 
 const DESC =
-  "Every Shotcandy tool: beautifier, batch editor, mockups, App Store sets, code to image, OG images, window frames, redaction, rounded corners and borders.";
+  "Every MindHolt Mock tool: beautifier, batch editor, mockups, App Store sets, code to image, OG images, window frames, redaction, rounded corners and borders.";
 
 export const metadata = pageMetadata({
   path: "/tools/",
-  title: "Free screenshot tools, all in your browser · Shotcandy",
+  title: "Free screenshot tools, all in your browser · MindHolt Mock",
   social: "Free screenshot tools that run in your browser",
   description: DESC,
   image: "/og/tools.png",
@@ -33,7 +33,7 @@ const MORE: Record<string, string> = {
   "/macos-window-frame/":
     "Auto matches the window to your screenshot, and you can add a title. There's a browser frame with your own URL too.",
   "/redact-screenshot/":
-    "Drag over anything private. It happens in your browser, so the original is never uploaded.",
+    "Cover private details in the browser and review the exported image before sharing.",
   "/round-corners/":
     "Photos, screenshots and logos. Set the corners under Layout; PNG and WebP keep them transparent.",
   "/add-border-to-image/":
@@ -120,12 +120,8 @@ export default function ToolsPage() {
                 loop.
               </p>
               <p>
-                Everything is free, with no account, the corner credit is one click off, and the
-                code is on{" "}
-                <a href="https://github.com/btahir/shotcandy" target="_blank" rel="noreferrer">
-                  GitHub
-                </a>{" "}
-                under the MIT license. <Link href="/about/">About Shotcandy</Link>.
+                Read about the editor, its origins and how it handles your files on the{" "}
+                <Link href="/about/">About MindHolt Mock</Link> page.
               </p>
             </div>
           </div>
@@ -139,7 +135,7 @@ export default function ToolsPage() {
             webPageGraph({
               path: "/tools/",
               type: "CollectionPage",
-              name: "Shotcandy tools",
+              name: "MindHolt Mock tools",
               description: DESC,
               crumbs: CRUMBS,
             }),

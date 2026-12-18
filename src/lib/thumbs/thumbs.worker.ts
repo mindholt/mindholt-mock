@@ -8,6 +8,7 @@
 import {
   type AssetSource,
   type FontDefinition,
+  builtinAssetUrl,
   RenderCache,
   clearTextMeasureCache,
   isBuiltinAssetId,
@@ -56,10 +57,9 @@ function loadFonts(fonts: FontDefinition[]) {
 function loadBuiltin(id: string): Promise<void> {
   let p = pendingBuiltins.get(id);
   if (!p) {
-    const name = id.slice("builtin:".length).replace(/[^a-z0-9-]/gi, "");
-    p = fetch(`/backgrounds/thumbs/${name}.webp`)
+    p = fetch(builtinAssetUrl(id).replace("/backgrounds/", "/backgrounds/thumbs/"))
       .then((r) => {
-        if (!r.ok) throw new Error(`wallpaper ${name} missing`);
+        if (!r.ok) throw new Error(`wallpaper ${id} missing`);
         return r.blob();
       })
       .then((b) => createImageBitmap(b))

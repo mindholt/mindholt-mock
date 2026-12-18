@@ -402,7 +402,7 @@ export function ToolLanding({ d }: { d: ToolPageData }) {
           __html: jsonLd(
             pageGraph({
               path,
-              name: d.appName ?? `Shotcandy ${d.crumb}`,
+              name: d.appName ?? `MindHolt Mock ${d.crumb}`,
               description: d.description,
               image: d.ogImage,
               crumbs: trail,

@@ -456,7 +456,7 @@ describe("batch names", () => {
     );
     expect(batchFileName("{n}-{name}", { ...v, source: "login.png" })).toBe("3-login.png");
     expect(batchFileName("{name}", { ...v, source: "a.png", format: "jpeg" })).toBe("a.jpg");
-    expect(batchFileName("{name}", { ...v, source: "" })).toBe("shotcandy.png");
+    expect(batchFileName("{name}", { ...v, source: "" })).toBe("mindholt-mock.png");
     expect(uniqueNames(["a.png", "A.png", "a.png", "b.png"])).toEqual([
       "a.png",
       "A (2).png",
@@ -465,7 +465,7 @@ describe("batch names", () => {
     ]);
     const taken = new Set(["a.png"]);
     expect(dedupeName("a.png", taken)).toBe("a (2).png");
-    expect(batchArchiveName(12, now)).toBe("shotcandy-12-images-2026-09-29");
+    expect(batchArchiveName(12, now)).toBe("mindholt-mock-12-images-2026-09-29");
   });
 });
 

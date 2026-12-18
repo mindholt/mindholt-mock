@@ -3,11 +3,11 @@ import { ToolLanding, pageMetadata, type ToolPageData } from "@/components/site/
 import { COMPARE_CHECKED, TOOLS } from "@/config/compare";
 
 const DESC =
-  "Looking for Screely? Shotcandy is a free, open-source way to put screenshots in browser and macOS windows on a background, in your browser, with no upload.";
+  "Looking for Screely? Add browser and macOS-style window frames to screenshots with MindHolt Mock. Choose a background and export from your browser.";
 
 export const metadata = pageMetadata({
   path: "/alternatives/screely/",
-  title: "Screely alternative: free, in your browser · Shotcandy",
+  title: "Screely alternative: free, in your browser · MindHolt Mock",
   social: "A free Screely alternative for window mockups",
   description: DESC,
   image: "/og/alternatives-screely.png",
@@ -17,7 +17,7 @@ const d: ToolPageData = {
   slug: "alternatives/screely",
   crumb: "Screely alternative",
   parent: { label: "Alternatives", href: "/alternatives/" },
-  appName: "Shotcandy, a Screely alternative",
+  appName: "MindHolt Mock, a Screely alternative",
   description: DESC,
   ogImage: "/og/alternatives-screely.png",
   h1: (
@@ -25,7 +25,7 @@ const d: ToolPageData = {
       A free <em>Screely alternative</em> for window mockups
     </>
   ),
-  lede: "Screely made one thing easy: drop a screenshot, get it in a browser window on a nice background. Shotcandy does that too, for free and in your browser, and it's open source.",
+  lede: "Drop in a screenshot, choose a browser frame and add a background. MindHolt Mock offers this workflow for free in your browser.",
   style: "lemonade",
   frameLabel: "browser frame",
   hero: {
@@ -107,7 +107,7 @@ const d: ToolPageData = {
       ),
     },
     {
-      title: "When Shotcandy is the better pick",
+      title: "When MindHolt Mock is the better pick",
       body: (
         <ul>
           <li>
@@ -125,10 +125,6 @@ const d: ToolPageData = {
           <li>
             <b>You work with video files.</b> Drop in an MP4, MOV or WebM recording, give it a
             window and background, and export MP4, WebM or GIF.
-          </li>
-          <li>
-            <b>You want the source.</b> Shotcandy is MIT licensed and can be self-hosted as a static
-            site.
           </li>
         </ul>
       ),
@@ -173,16 +169,11 @@ const d: ToolPageData = {
     },
   ],
   compare: {
-    title: "Shotcandy vs Screely",
+    title: "MindHolt Mock vs Screely",
     tools: [TOOLS.shotcandy, TOOLS.screely],
     rows: [
       { feature: "Price", values: ["Free", "Free"] },
       { feature: "Account", values: ["None", "None, it says"] },
-      {
-        feature: "Where your image goes",
-        values: ["Stays in your browser", "Processed on your device, it says"],
-      },
-      { feature: "Open source", values: ["Yes, MIT", "Not stated"] },
       { feature: "Window frames", values: ["macOS, browser", "macOS, Windows"] },
       { feature: "Device frames", values: ["Phone, tablet, laptop", "Not listed"] },
       {
@@ -218,15 +209,15 @@ const d: ToolPageData = {
       "Not when we checked on 30 September 2026. The domain showed an unrelated site. A tool called Screely is now at screely.app.",
     ],
     [
-      "Is Shotcandy free like Screely?",
-      "Yes. No account, no paid plan, and the corner credit is one click off. It's open source under the MIT license.",
+      "Is MindHolt Mock free like Screely?",
+      "Yes. No account is required, and the optional corner credit is off by default.",
     ],
     [
       "Can I set the URL in the browser frame?",
       "Yes. Type any address into the frame's field in the side panel and it shows in the address bar.",
     ],
     [
-      "Does Shotcandy have a Chrome extension?",
+      "Does MindHolt Mock have a Chrome extension?",
       "No. Take the screenshot however you like (your system's shortcut works), then paste it. On a Mac, ⌘⇧⌃4 copies a selection straight to the clipboard.",
     ],
     [

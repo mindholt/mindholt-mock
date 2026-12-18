@@ -70,9 +70,8 @@ export function ThemeToggle() {
       label="Theme"
       value={theme}
       onChange={(v) => setTheme(v)}
-      style={{ width: 250 }}
+      style={{ width: 170 }}
       options={[
-        { value: "system", label: "System", icon: <Icon name="monitor" size="xs" /> },
         { value: "light", label: "Light", icon: <Icon name="sun" size="xs" /> },
         { value: "dark", label: "Dark", icon: <Icon name="moon" size="xs" /> },
       ]}

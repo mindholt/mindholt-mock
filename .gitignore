@@ -34,3 +34,6 @@ public/og/
 public/showcase/
 public/fonts/
 public/logo-mark.svg
+
+# Rebuilt from installed dependencies and LICENSE
+public/licenses/

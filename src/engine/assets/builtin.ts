@@ -19,5 +19,7 @@ export async function fetchBuiltinAsset(id: string, base = "/"): Promise<Blob> {
 /** URL of a built-in asset relative to the site root (`base` defaults to "/"). */
 export function builtinAssetUrl(id: string, base = "/"): string {
   const name = id.slice(BUILTIN_PREFIX.length).replace(/[^a-z0-9-]/gi, "");
+  if (name.startsWith("studio-"))
+    return `${base.endsWith("/") ? base : `${base}/`}studio/${name.slice(7)}.webp`;
   return `${base.endsWith("/") ? base : `${base}/`}backgrounds/${name}.webp`;
 }

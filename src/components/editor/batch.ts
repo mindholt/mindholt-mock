@@ -1160,7 +1160,7 @@ export class BatchController {
           }
         ).showDirectoryPicker;
         const parent = await picker({ mode: "readwrite", id: "shotcandy-export" });
-        dir = await parent.getDirectoryHandle("Shotcandy", { create: true });
+        dir = await parent.getDirectoryHandle("MindHolt Mock", { create: true });
       } catch (e) {
         if ((e as Error).name !== "AbortError")
           app.toast({
@@ -1264,7 +1264,7 @@ export class BatchController {
           title: "Export cancelled",
           detail:
             dir && names.length
-              ? `${plural(names.length, "image")} already saved in the Shotcandy folder.`
+              ? `${plural(names.length, "image")} already saved in the MindHolt Mock folder.`
               : "Nothing was saved.",
           prose: true,
         });
@@ -1288,7 +1288,7 @@ export class BatchController {
         app.downloadFile(blob, file);
         where = file;
       } else if (dir) {
-        where = "the Shotcandy folder";
+        where = "the MindHolt Mock folder";
       } else {
         const zipAll = async () => {
           const zm = zipMod ?? (await import("@/engine/batch/zip"));
@@ -1353,7 +1353,7 @@ export class BatchController {
               ? `Shared ${plural(names.length, "image")}`
               : `Saved ${plural(names.length, "image")}`,
           ...(where
-            ? { detail: where === "the Shotcandy folder" ? "In the Shotcandy folder" : where }
+            ? { detail: dir ? `In ${where}` : where }
             : {}),
           thumb: await app.batchPoster(),
           duration: 4200,

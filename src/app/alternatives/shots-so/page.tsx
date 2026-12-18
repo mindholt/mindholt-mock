@@ -4,12 +4,12 @@ import { COMPARE_CHECKED, TOOLS } from "@/config/compare";
 import { STYLE_PRESETS } from "@/engine/presets/styles";
 
 const DESC =
-  "Shotcandy is a free, open-source alternative to Shots.so: backgrounds, frames, batch export and multi-screen mockups. No account, no upload.";
+  "Compare MindHolt Mock and Shots.so for backgrounds, frames, batch export and multi-screen mockups.";
 
 export const metadata = pageMetadata({
   path: "/alternatives/shots-so/",
-  title: "Free, open-source Shots.so alternative · Shotcandy",
-  social: "A free, open-source alternative to Shots.so",
+  title: "Free Shots.so alternative · MindHolt Mock",
+  social: "A free alternative to Shots.so",
   description: DESC,
   image: "/og/alternatives-shots-so.png",
 });
@@ -18,15 +18,15 @@ const d: ToolPageData = {
   slug: "alternatives/shots-so",
   crumb: "Shots.so alternative",
   parent: { label: "Alternatives", href: "/alternatives/" },
-  appName: "Shotcandy, a Shots.so alternative",
+  appName: "MindHolt Mock, a Shots.so alternative",
   description: DESC,
   ogImage: "/og/alternatives-shots-so.png",
   h1: (
     <>
-      A free, open-source <em>alternative to Shots.so</em>
+      A free <em>alternative to Shots.so</em>
     </>
   ),
-  lede: "Shots.so is a polished mockup tool with paid plans. Shotcandy does the everyday part (backgrounds, frames, shadows and social sizes) for free, adds batch export and multi-screen layouts, and never uploads your screenshot.",
+  lede: "MindHolt Mock includes backgrounds, frames, shadows, social sizes, batch export and multi-screen layouts. Edit screenshots in your browser without an account.",
   style: "grape-soda",
   frameLabel: "style",
   hero: {
@@ -79,16 +79,13 @@ const d: ToolPageData = {
   ],
   sections: [
     {
-      title: "Shotcandy and Shots.so in one paragraph",
+      title: "MindHolt Mock and Shots.so in one paragraph",
       body: (
         <>
           <p>
             Both tools turn a screenshot into a finished image with a background, a frame and a
-            shadow, in the browser. Shots.so is a closed-source product from Shots Inc. with free
-            and paid plans (the app lists Plus at $10 a month and Pro at $15), and it leans into
-            device mockups, camera angles and animated video. Shotcandy is a free, MIT-licensed
-            project with no plans at all. It leans into speed and privacy: paste, get a styled
-            image, and nothing leaves your device.
+            shadow in the browser. Shots.so focuses on device mockups, camera angles and animated video.
+            MindHolt Mock lets you style a batch or combine several screenshots into one design.
           </p>
         </>
       ),
@@ -99,7 +96,7 @@ const d: ToolPageData = {
         <ul>
           <li>
             You want lots of device mockups and camera angles. Shots.so&apos;s catalogue and layout
-            presets go further than Shotcandy&apos;s six drawn frames.
+            presets go further than MindHolt Mock&apos;s six drawn frames.
           </li>
           <li>
             You make a lot of animated product videos and want its zoom effects and animation
@@ -110,12 +107,11 @@ const d: ToolPageData = {
       ),
     },
     {
-      title: "When Shotcandy is the better pick",
+      title: "When MindHolt Mock is the better pick",
       body: (
         <ul>
           <li>
-            <b>You don&apos;t want to pay or sign in.</b> Every feature, 4× export included, is
-            free, and the corner credit is one click off.
+            <b>You want a quick export.</b> Save a screenshot at up to 4× resolution without signing in.
           </li>
           <li>
             <b>You have many screenshots.</b> Style up to 100 at once and export a ZIP with the
@@ -128,24 +124,19 @@ const d: ToolPageData = {
             <Link href="/screenshot-mockup/">multi-screen mockups</Link>.
           </li>
           <li>
-            <b>Privacy matters.</b> Shotcandy is a static site; your screenshot is drawn and
-            exported in your browser tab, never uploaded.
+            <b>You prefer local rendering.</b> Your browser draws the screenshot and generates the export.
           </li>
           <li>
             <b>You also need code images or App Store sets.</b> Both are modes in the same editor.
-          </li>
-          <li>
-            <b>You want to read or host the code.</b> It&apos;s MIT licensed; build it and serve the
-            static files anywhere.
           </li>
         </ul>
       ),
     },
     {
-      title: "Rebuilding a Shots.so look in Shotcandy",
+      title: "Rebuilding a Shots.so look in MindHolt Mock",
       body: (
         <>
-          <p>Most Shots.so designs map onto a few Shotcandy controls:</p>
+          <p>Most Shots.so designs map onto a few MindHolt Mock controls:</p>
           <ul>
             <li>
               <b>Device mockups</b>: pick the phone, tablet or laptop frame (press <kbd>F</kbd> to
@@ -169,13 +160,11 @@ const d: ToolPageData = {
     },
   ],
   compare: {
-    title: "Shotcandy vs Shots.so",
+    title: "MindHolt Mock vs Shots.so",
     tools: [TOOLS.shotcandy, TOOLS.shots],
     rows: [
       { feature: "Price", values: ["Free", "Free tier; Plus $10/mo, Pro $15/mo"] },
       { feature: "Account", values: ["None", "Needed to export video"] },
-      { feature: "Where your image goes", values: ["Stays in your browser", "Not stated"] },
-      { feature: "Open source", values: ["Yes, MIT", "No"] },
       { feature: "Style many screenshots at once", values: ["Yes, up to 100", "Not listed"] },
       { feature: "Several screenshots in one image", values: ["Yes, 6 layouts", "Not listed"] },
       { feature: "Video export", values: ["MP4, WebM, GIF", "MP4, GIF"] },
@@ -189,15 +178,15 @@ const d: ToolPageData = {
   faqTitle: "Shots.so alternative FAQ",
   faq: [
     [
-      "Is Shotcandy really free?",
-      "Yes. There's no plan and no account. A small corner credit is on by default and one click off.",
+      "Is MindHolt Mock really free?",
+      "Yes. No account is required. The optional corner credit is off by default.",
     ],
     [
       "Can I import my Shots.so designs?",
       "No. Start from the original screenshot: paste it and pick a style. Most looks take a few clicks to rebuild.",
     ],
     [
-      "Does Shotcandy have 3D device mockups?",
+      "Does MindHolt Mock have 3D device mockups?",
       "It has drawn phone, tablet and laptop frames plus 3D tilt, but not photographic 3D scenes. For those, Shots.so or a mockup library is a better fit.",
     ],
     [
@@ -206,7 +195,7 @@ const d: ToolPageData = {
     ],
     [
       "Can I use the images commercially?",
-      "Yes. Your exports are yours, and the built-in wallpapers and frames are MIT licensed with the project.",
+      "Check the rights to your screenshots, logos and third-party assets before using your exports commercially. The Licenses page lists notices for included components.",
     ],
   ],
   related: [

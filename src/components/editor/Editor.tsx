@@ -8,6 +8,12 @@ import "@/app/modes.css";
 import "@/app/controls.css";
 import "@/app/batch.css";
 import "@/app/screens.css";
+import "@/app/studio-scenes.css";
+import { StudioScenes } from "./StudioScenes";
+import { HandheldContext, HandheldWorkspace, useHandheldMode } from "./Handheld";
+import handheldStyles from "./Handheld.module.css";
+import { useZh } from "./language";
+import { ImageBridge } from "./ImageBridge";
 import { imageFromDataTransfer } from "@/engine";
 import { isBatch } from "@/engine/batch/batch";
 import { captureDrop, readCapture } from "@/engine/input/files";
@@ -53,6 +59,7 @@ function useDragAndDrop(app: EditorApp) {
       return items.some((i) => OK_TYPES.includes(i.type)) ? "ok" : "bad";
     };
     const enter = (e: DragEvent) => {
+      if (document.querySelector("dialog[open]")) return;
       const k = kind(e.dataTransfer);
       if (!k) return;
       e.preventDefault();
@@ -60,6 +67,7 @@ function useDragAndDrop(app: EditorApp) {
       if (!app.ui.get().modal) app.ui.set({ drag: k });
     };
     const over = (e: DragEvent) => {
+      if (document.querySelector("dialog[open]")) return;
       if (kind(e.dataTransfer)) {
         e.preventDefault();
         if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
@@ -76,6 +84,10 @@ function useDragAndDrop(app: EditorApp) {
       }
     };
     const drop = (e: DragEvent) => {
+      if (document.querySelector("dialog[open]")) {
+        e.preventDefault();
+        return;
+      }
       depth = 0;
       app.ui.set({ drag: null });
       app.screens.endDrag();
@@ -150,30 +162,55 @@ function LiveRegion() {
  */
 function WideLayout() {
   const app = useApp();
+  const { handheld } = useHandheldMode();
   const batch = useScene((s) => isBatch(s.doc));
   const mode = useUi((s) => s.mode);
-  const on = batch && mode === "screenshot";
+  const on = !handheld && batch && mode === "screenshot";
   const collapsed = useRailCollapsed();
   const railWidth = useStore(app.batch.ui, (s) => s.railWidth);
   const width = collapsed ? RAIL_COLLAPSED : railWidth;
   return (
     <div
-      className="app"
+      className={handheld ? `app ${handheldStyles.workspace}` : "app"}
       data-layout="wide"
       data-batch={on ? "" : undefined}
+      data-studio={!on && mode === "screenshot" ? "" : undefined}
       style={on ? ({ "--sc-rail-w": `${width}px` } as React.CSSProperties) : undefined}
     >
-      <Header />
+      {!handheld && <Header />}
       {on && <BatchRail />}
-      <Stage />
-      <Inspector />
+      {!on && mode === "screenshot" && <StudioScenes />}
+      {handheld ? (
+        <HandheldWorkspace />
+      ) : (
+        <>
+          <Stage />
+          <Inspector />
+        </>
+      )}
     </div>
   );
 }
 
+// The normal keyboard, paste, drop and handoff handlers target the original document.
+function DocumentInput() {
+  const app = useApp();
+  useShortcuts(app);
+  useDragAndDrop(app);
+  return <ImageBridge />;
+}
+
 export function Editor() {
   const [app] = useState(() => new EditorApp());
+  const [handheld, setHandheld] = useState(false);
   const narrow = useNarrow();
+  const zh = useZh();
+  useEffect(() => {
+    document.documentElement.lang = zh ? "zh-CN" : "en";
+    return () => {
+      document.documentElement.lang = "en";
+    };
+  }, [zh]);
 
   useEffect(() => {
     void app.init();
@@ -194,26 +231,35 @@ export function Editor() {
     return trackExports(app);
   }, [app]);
 
-  useShortcuts(app);
-  useDragAndDrop(app);
-
   return (
     <AppContext.Provider value={app}>
-      {narrow !== false && (
-        <div className={narrow === null ? "only-narrow" : undefined}>
-          <MobileEditor />
-        </div>
-      )}
-      {narrow !== true && (
-        <div className={narrow === null ? "only-wide" : undefined}>
-          <WideLayout />
-        </div>
-      )}
-      <Gallery narrow={!!narrow} />
-      <ShortcutsSheet />
-      <RecentsDialog />
-      <ScreenMenu />
-      <LiveRegion />
+      <HandheldContext.Provider
+        value={{
+          handheld,
+          enterHandheld: () => {
+            app.stopPreview();
+            setHandheld(true);
+          },
+          exitHandheld: () => setHandheld(false),
+        }}
+      >
+        {!handheld && <DocumentInput />}
+        {!handheld && narrow !== false && (
+          <div className={narrow === null ? "only-narrow" : undefined}>
+            <MobileEditor />
+          </div>
+        )}
+        {(handheld || narrow !== true) && (
+          <div className={narrow === null ? "only-wide" : undefined}>
+            <WideLayout />
+          </div>
+        )}
+        <Gallery narrow={!!narrow} />
+        <ShortcutsSheet />
+        <RecentsDialog />
+        <ScreenMenu />
+        <LiveRegion />
+      </HandheldContext.Provider>
     </AppContext.Provider>
   );
 }

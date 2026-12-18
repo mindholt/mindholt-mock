@@ -120,8 +120,14 @@ export function createSet(slides = 5): AppStoreSet {
 export interface SetStyle {
   id: string;
   name: string;
-  text: Pick<SetText, "color" | "subColor">;
+  text: Pick<SetText, "color" | "subColor"> & Partial<SetText>;
   patch: StylePatch;
+}
+
+export function setStylePatch(style: SetStyle, sizePresetId: string): StylePatch {
+  if (!isTabletSize(sizePresetId) || style.patch.card?.frame?.id !== "phone") return style.patch;
+  const card = style.patch.card;
+  return { ...style.patch, card: { ...card, frame: { ...card.frame, id: "tablet" } } };
 }
 
 function setPatch(bg: string, frameTheme: "light" | "dark", shadow = "float"): StylePatch {
@@ -175,6 +181,74 @@ export const SET_STYLES: SetStyle[] = [
     name: "Paper",
     text: { color: "#2a1f1a", subColor: "#6b5a4e" },
     patch: setPatch("paper", "dark", "soft"),
+  },
+  {
+    id: "set-editorial",
+    name: "Editorial",
+    text: {
+      color: "#211f1a",
+      subColor: "#695746",
+      align: "left",
+      font: "display",
+      size: 1.1,
+      position: "top",
+    },
+    patch: {
+      ...setPatch("paper", "dark", "soft"),
+      background: { fill: { kind: "solid", color: "#fff2db" }, grain: { amount: 0 } },
+    },
+  },
+  {
+    id: "set-nightfall",
+    name: "Nightfall",
+    text: {
+      color: "#ffffff",
+      subColor: "#c1defa",
+      align: "center",
+      font: "sans",
+      size: 1,
+      position: "bottom",
+    },
+    patch: {
+      ...setPatch("paper", "light", "deep"),
+      background: {
+        fill: {
+          kind: "linear",
+          angle: 120,
+          stops: [
+            { offset: 0, color: "#203e67" },
+            { offset: 1, color: "#101521" },
+          ],
+        },
+        grain: { amount: 0 },
+      },
+    },
+  },
+  {
+    id: "set-signal",
+    name: "Signal",
+    text: {
+      color: "#241515",
+      subColor: "#491a15",
+      align: "center",
+      font: "display",
+      size: 1.08,
+      position: "top",
+    },
+    patch: {
+      ...setPatch("paper", "dark"),
+      background: {
+        fill: {
+          kind: "linear",
+          angle: 165,
+          stops: [
+            { offset: 0, color: "#ffcf81" },
+            { offset: 1, color: "#ff8262" },
+          ],
+        },
+        grain: { amount: 0 },
+      },
+    },
   },
 ];
 

@@ -5,6 +5,7 @@ import { type Scene, type StylePatch, applyStylePatch, createScene, layoutScene 
 import { GHOST_ID } from "@/lib/ghost";
 import { thumbScale } from "@/lib/thumbs/service";
 import { useApp, useScene, useUi } from "./context";
+import { templatePatch } from "./template-look";
 
 function hashString(s: string): string {
   let h = 2166136261;
@@ -14,7 +15,7 @@ function hashString(s: string): string {
 
 export const StyleThumb = memo(function StyleThumb({
   styleKey,
-  patch,
+  patch: original,
   aspect,
   target,
   priority = 0,
@@ -27,6 +28,10 @@ export const StyleThumb = memo(function StyleThumb({
   priority?: number;
 }) {
   const app = useApp();
+  const screenshot = useUi((s) => s.mode === "screenshot");
+  const card = useScene((s) => s.scene.card);
+  const canvas = useScene((s) => s.scene.canvas);
+  const patch = screenshot ? templatePatch(styleKey, original, { card, canvas }) : original;
   const contentId = useScene((s) =>
     s.scene.content.kind === "image" ? (s.scene.content.assetId ?? null) : null,
   );
@@ -51,7 +56,7 @@ export const StyleThumb = memo(function StyleThumb({
       canvas: { ...scene.canvas, size: { kind: "aspect", ratioW: aw, ratioH: ah } },
       card: {
         ...scene.card,
-        frame: { ...scene.card.frame, title: title ?? "", url: url || "shotcandy.app" },
+        frame: { ...scene.card.frame, title: title ?? "", url: url || "mock.mindholt.com" },
       },
     };
     const layout = layoutScene(scene, app.resolver);

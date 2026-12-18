@@ -6,11 +6,11 @@ import { CODE_LANGUAGES } from "@/engine/code/languages";
 import { CODE_LANGUAGE_COUNT } from "@/lib/jsonld";
 
 const LANGS = CODE_LANGUAGES.filter((l) => l.id !== "text").map((l) => l.label);
-const DESC = `Code to image: paste a snippet, get a highlighted code screenshot. 8 themes, ${CODE_LANGUAGE_COUNT} languages, PNG, MP4 or GIF. Free, open source, nothing uploaded.`;
+const DESC = `Turn a snippet into a highlighted code screenshot in your browser. Choose from 8 themes and ${CODE_LANGUAGE_COUNT} languages. Export PNG, MP4 or GIF.`;
 
 export const metadata = pageMetadata({
   path: "/code-screenshot/",
-  title: "Code to image: free code screenshot generator · Shotcandy",
+  title: "Code to image: free code screenshot generator · MindHolt Mock",
   social: "Turn code into a beautiful image",
   description: DESC,
   image: "/og/code-screenshot.png",
@@ -26,7 +26,7 @@ const d: ToolPageData = {
       Code to image: turn code into a <em>beautiful screenshot</em>
     </>
   ),
-  lede: "Paste a snippet and get a crisp, highlighted code image on a lovely background, ready as PNG, MP4 or GIF. Free, private and instant: your code stays in your browser.",
+  lede: "Paste a snippet, choose a theme and export a highlighted code image or animation as PNG, MP4 or GIF.",
   style: "sherbet",
   frameLabel: "code window",
   editorHref: "/?mode=code",
@@ -105,8 +105,8 @@ const d: ToolPageData = {
         "Add a motion such as Zoom in or Scroll and export an MP4 or GIF that loops.",
       ],
       [
-        "Private code",
-        "Nothing is sent anywhere, so it's safe for code from work. The highlighter runs in your tab.",
+        "Browser highlighting",
+        "The highlighter runs in your tab. Remove sensitive details before sharing a snippet.",
       ],
     ],
   },
@@ -134,7 +134,7 @@ const d: ToolPageData = {
       body: (
         <>
           <p>
-            Most code image tools stop at PNG. Shotcandy&apos;s code images can move. Pick a motion
+            Most code image tools stop at PNG. MindHolt Mock&apos;s code images can move. Pick a motion
             in the Motion tray (Zoom in, Focus, Scroll, 3D sweep, Float, Drift or Flip in) and
             export an MP4, WebM or GIF at up to 4K. Scroll pans down a tall design, like scrolling a
             page, which suits long snippets.
@@ -177,13 +177,12 @@ const d: ToolPageData = {
     },
   ],
   compare: {
-    title: "Carbon vs ray.so vs Shotcandy",
+    title: "Carbon vs ray.so vs MindHolt Mock",
     intro:
-      "Carbon and ray.so are the best-known code image tools, and both are free and open source. The main differences are motion and everything around the code.",
+      "Compare the export formats, motion options and screenshot tools in each editor.",
     tools: [TOOLS.shotcandy, TOOLS.carbon, TOOLS.rayso],
     rows: [
       { feature: "Price", values: ["Free", "Free", "Free"] },
-      { feature: "Open source", values: ["Yes, MIT", "Yes, MIT", "Yes, MIT"] },
       {
         feature: "Image formats",
         values: ["PNG, JPEG, WebP up to 4×", "PNG, SVG", "PNG, SVG"],
@@ -199,21 +198,21 @@ const d: ToolPageData = {
       },
     ],
     checked: COMPARE_CHECKED,
-    note: "Carbon and ray.so export SVG, which Shotcandy doesn't.",
+    note: "Carbon and ray.so export SVG, which MindHolt Mock doesn't.",
   },
   faqTitle: "Code to image FAQ",
   faq: [
     [
       "Is this code screenshot tool free?",
-      "Yes. Shotcandy is free and open source, with no sign-up, and the corner credit is one click off. Export as PNG, JPEG or WebP up to 4×, or as MP4, WebM and GIF.",
+      "Yes. No sign-up is required. Export as PNG, JPEG or WebP up to 4×, or as MP4, WebM and GIF.",
     ],
     [
       "How do I convert code to an image?",
       "Paste your code into the box above or into the editor in Code mode, pick a theme, and press Export. You get a PNG (or JPEG, WebP, MP4 or GIF) of the highlighted code, ready to share.",
     ],
     [
-      "Is my code uploaded anywhere?",
-      "No. Highlighting and rendering happen in your browser. Your code never leaves your device.",
+      "Where is my code processed?",
+      "Highlighting and rendering happen in your browser. Editable project files may contain the original snippet.",
     ],
     ["Which languages are supported?", `${LANGS.join(", ")}. Auto-detect picks one for you.`],
     [

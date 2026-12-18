@@ -106,7 +106,7 @@ export function BatchProgress() {
         </b>
         <span className="mono">
           {job.target === "folder"
-            ? "Into the Shotcandy folder"
+            ? "Into the MindHolt Mock folder"
             : job.target === "share"
               ? "For sharing"
               : "ZIP"}{" "}

@@ -44,7 +44,7 @@ describe("filename patterns", () => {
   it("sanitizes unsafe characters", () => {
     expect(sanitizeFilename('a/b\\c:d*e?"f<g>h|i')).toBe("a-b-c-d-e-f-g-h-i");
     expect(sanitizeFilename("  ..hidden  ")).toBe("hidden");
-    expect(formatFilename("///", vars)).toBe("shotcandy.png");
+    expect(formatFilename("///", vars)).toBe("mindholt-mock.png");
     expect(sanitizeFilename("x".repeat(300))).toHaveLength(150);
   });
 });

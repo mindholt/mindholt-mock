@@ -3,11 +3,11 @@ import { ToolLanding, pageMetadata, type ToolPageData } from "@/components/site/
 import { COMPARE_CHECKED, TOOLS } from "@/config/compare";
 
 const DESC =
-  "Add the same background, frame and shadow to up to 100 screenshots at once, change any one, and export a ZIP with the original names. Free, no upload.";
+  "Add a shared background, frame and shadow to up to 100 screenshots, adjust individual images and export a ZIP in your browser.";
 
 export const metadata = pageMetadata({
   path: "/batch-screenshot-editor/",
-  title: "Batch screenshot editor: style 100 at once · Shotcandy",
+  title: "Batch screenshot editor: style 100 at once · MindHolt Mock",
   social: "Style a whole folder of screenshots at once",
   description: DESC,
   image: "/og/batch-screenshot-editor.png",
@@ -34,7 +34,7 @@ const d: ToolPageData = {
   },
   hero: {
     src: "/showcase/batch-hero.webp",
-    alt: "The Shotcandy editor with a column of eight screenshot thumbnails on the left and the selected one styled on a sea-green background",
+    alt: "The MindHolt Mock editor with a column of eight screenshot thumbnails on the left and the selected one styled on a sea-green background",
     pills: ["8 images", "Sea Glass Stack", "Export all"],
     width: 1100,
     height: 688,
@@ -140,7 +140,7 @@ const d: ToolPageData = {
           <p>
             <b>Export all</b> renders the images one at a time with your export settings (PNG, JPEG
             or WebP, 1× to 4×) and streams them into a ZIP. In Chrome and Edge on a computer it can
-            instead write them into a new Shotcandy folder inside a folder you pick. On a phone, it
+            instead write them into a new MindHolt Mock folder inside a folder you pick. On a phone, it
             hands the files to the share sheet.
           </p>
           <p>
@@ -165,8 +165,8 @@ const d: ToolPageData = {
             ZIP.
           </li>
           <li>
-            The batch is saved in your browser and survives a reload. It isn&apos;t uploaded
-            anywhere, so it won&apos;t follow you to another device.
+            The editor uses browser storage for batches. Save a project file before switching devices
+            or clearing site data.
           </li>
         </ul>
       ),
@@ -238,7 +238,7 @@ const d: ToolPageData = {
   faq: [
     [
       "How many screenshots can I edit at once?",
-      "Up to 100 on a computer and 30 on a phone. Drop more and Shotcandy tells you how many it skipped.",
+      "Up to 100 on a computer and 30 on a phone. Drop more and MindHolt Mock tells you how many it skipped.",
     ],
     [
       "Can I drop a whole folder?",
@@ -253,8 +253,8 @@ const d: ToolPageData = {
       "Yes. Switch from All to This image and change it. The other images keep the shared style.",
     ],
     [
-      "Are my screenshots uploaded?",
-      "No. Import, styling and export all happen in your browser. The batch is kept in your browser's storage so a reload doesn't lose it.",
+      "Where are my screenshots processed?",
+      "Your browser handles import, styling and export. Saved batches can contain the original files.",
     ],
     [
       "Can I batch screen recordings?",

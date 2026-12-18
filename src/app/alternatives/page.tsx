@@ -7,7 +7,7 @@ const DESC =
 
 export const metadata = pageMetadata({
   path: "/alternatives/",
-  title: "Free Shots.so, Screely and Pika alternatives · Shotcandy",
+  title: "Free Shots.so, Screely and Pika alternatives · MindHolt Mock",
   social: "Free alternatives to Shots.so, Screely, Pika, Xnapper and CleanShot X",
   description: DESC,
   image: "/og/alternatives.png",
@@ -17,7 +17,7 @@ const d: ToolPageData = {
   slug: "alternatives",
   crumb: "Alternatives",
   parent: null,
-  appName: "Shotcandy",
+  appName: "MindHolt Mock",
   description: DESC,
   ogImage: "/og/alternatives.png",
   h1: (
@@ -25,7 +25,7 @@ const d: ToolPageData = {
       Free alternatives to <em>Shots.so, Screely, Pika, Xnapper</em> and CleanShot X
     </>
   ),
-  lede: "An honest comparison of the screenshot beautifiers people ask about, including ours. Shotcandy is free, open source and runs in your browser, but it isn't the best pick for everyone.",
+  lede: "Compare screenshot editors by workflow, layout options and export formats. MindHolt Mock edits screenshots in your browser without a sign-up.",
   style: "sherbet",
   frameLabel: "style",
   hero: {
@@ -35,7 +35,7 @@ const d: ToolPageData = {
     width: 720,
     height: 540,
   },
-  stepsTitle: "Try Shotcandy in under a minute",
+  stepsTitle: "Try MindHolt Mock in under a minute",
   steps: [
     ["Paste", "Copy any screenshot and press ⌘V (Ctrl+V), or drop a file above."],
     ["Pick a style", "Every style previews on your own screenshot. Press S to shuffle."],
@@ -118,30 +118,6 @@ const d: ToolPageData = {
         ],
       },
       {
-        feature: "Image stays on your device",
-        values: [
-          "Yes",
-          "Not stated",
-          "Yes, it says",
-          "Yes, it says",
-          "Yes (Mac app)",
-          "Yes, unless you use Cloud",
-          "Yes, it says",
-        ],
-      },
-      {
-        feature: "Open source",
-        values: [
-          "Yes, MIT",
-          "No",
-          "Not stated",
-          "Free features only",
-          "No",
-          "No",
-          "Yes, Apache 2.0",
-        ],
-      },
-      {
         feature: "Many screenshots at once",
         values: [
           "Up to 100",
@@ -190,11 +166,11 @@ const d: ToolPageData = {
       title: "Shots.so alternative",
       body: (
         <p>
-          Shots.so is polished and has more device mockups and camera angles than Shotcandy. Its
+          Shots.so is polished and has more device mockups and camera angles than MindHolt Mock. Its
           better features sit in paid plans, and its site doesn&apos;t say where your image is
-          processed. If you mostly add backgrounds, frames and shadows, Shotcandy does that for free
+          processed. If you mostly add backgrounds, frames and shadows, MindHolt Mock does that for free
           and adds batch export and multi-screen layouts.{" "}
-          <Link href="/alternatives/shots-so/">Shotcandy vs Shots.so</Link>.
+          <Link href="/alternatives/shots-so/">MindHolt Mock vs Shots.so</Link>.
         </p>
       ),
     },
@@ -203,9 +179,9 @@ const d: ToolPageData = {
       body: (
         <p>
           The old screely.com domain no longer hosts the tool. A Screely now lives at screely.app,
-          free, with a Chrome extension for capturing tabs. Shotcandy covers the same window
+          free, with a Chrome extension for capturing tabs. MindHolt Mock covers the same window
           mockups, without an extension, and adds device frames, batches and multi-screen designs.{" "}
-          <Link href="/alternatives/screely/">Shotcandy vs Screely</Link>.
+          <Link href="/alternatives/screely/">MindHolt Mock vs Screely</Link>.
         </p>
       ),
     },
@@ -213,9 +189,8 @@ const d: ToolPageData = {
       title: "Pika alternative",
       body: (
         <p>
-          Pika runs in the browser and keeps images local, like Shotcandy. It has many templates,
-          some of them Pro, and a public repository for its free features under a custom licence.
-          Shotcandy has every feature free under MIT, plus batches and screen recordings. Pika has
+          Pika and MindHolt Mock both run in the browser.
+          MindHolt Mock offers batch editing and screen recording support. Pika has
           more ready-made templates and extensions for VS Code and Raycast.
         </p>
       ),
@@ -226,7 +201,7 @@ const d: ToolPageData = {
         <p>
           Xnapper and CleanShot X are native Mac apps that capture and beautify in one step, and
           CleanShot X records the screen. They&apos;re excellent if you&apos;re on a Mac and want
-          capture built in. Shotcandy doesn&apos;t capture; it styles what you paste, so it works
+          capture built in. MindHolt Mock doesn&apos;t capture; it styles what you paste, so it works
           anywhere a browser does, including Windows, Linux and phones. Use your system&apos;s
           screenshot shortcut, then paste.
         </p>
@@ -236,9 +211,9 @@ const d: ToolPageData = {
       title: "Screenshot Studio, the closest free option",
       body: (
         <p>
-          Screenshot Studio is also free, open source (Apache 2.0) and in-browser, and it has batch
+          Screenshot Studio works in the browser and offers batch
           ZIP export, multi-device layouts, code images and App Store sets. It&apos;s the nearest
-          match to Shotcandy, and worth trying. The differences are in the details: in Shotcandy a
+          match to MindHolt Mock, and worth trying. The differences are in the details: in MindHolt Mock a
           batch can have per-image changes and can write straight into a folder, and screen
           recordings get the same styles as screenshots.
         </p>
@@ -249,23 +224,23 @@ const d: ToolPageData = {
   faq: [
     [
       "What's the best free alternative to Shots.so?",
-      "For backgrounds, frames and shadows with no account, Shotcandy and Screenshot Studio are both free and open source. Pika has a free tier. The table above shows where each one differs.",
+      "For backgrounds, frames and shadows, compare MindHolt Mock, Screenshot Studio and Pika. Check each service for current pricing and export limits.",
     ],
     [
       "Is there a CleanShot X alternative for Windows?",
-      "For the beautifying part, yes: Shotcandy runs in any browser on Windows. It doesn't capture the screen, so pair it with Win+Shift+S and paste.",
+      "For the beautifying part, yes: MindHolt Mock runs in any browser on Windows. It doesn't capture the screen, so pair it with Win+Shift+S and paste.",
     ],
     [
-      "Why include tools that do things Shotcandy doesn't?",
+      "Why include tools that do things MindHolt Mock doesn't?",
       "Because you should pick the right tool. If you need 3D scenes, capture built in, or Google Play sizes, another tool will suit you better.",
     ],
     [
-      "How often is this page checked?",
-      "The facts were last checked on 30 September 2026. Tell us on GitHub if something has changed and we'll fix it.",
+      "Where can I check current pricing and features?",
+      "Plans and features can change. Visit each provider’s site for current terms before choosing a tool.",
     ],
     [
-      "Is Shotcandy affiliated with any of these tools?",
-      "No. It's an independent open-source project.",
+      "Is MindHolt Mock affiliated with any of these tools?",
+      "MindHolt maintains this edition independently. Other product names belong to their respective owners.",
     ],
   ],
   related: [

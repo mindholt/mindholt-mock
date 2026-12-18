@@ -78,6 +78,64 @@ export const STYLE_PRESETS: readonly StylePreset[] = data.presets.map((p) => ({
   patch: completeStylePatch(p.patch as RawPatch),
 }));
 
+// Ready-made scenes own the device and composition; looks own only the mood.
+const sets: readonly (readonly [
+  string,
+  string,
+  string,
+  number,
+  number,
+  number,
+  number,
+  string,
+  string,
+])[] = [
+  ["Window light", "light", "laptop", 132, -5, 9, -3, "float", "Daylight"],
+  ["Blue linen", "linen", "phone", 140, 2, -4, -11, "deep", "Linen"],
+  ["Desk study", "desk", "tablet", 176, 0, 0, -8, "deep", "Desk"],
+  ["Oak study", "oak", "tablet", 158, -3, 4, 7, "deep", "Oak"],
+  ["Stone gallery", "stone", "browser", 128, 0, 0, 0, "float", "Stone"],
+  ["Soft daylight", "light", "phone", 115, 5, -12, 7, "deep", "Daylight"],
+  ["Open workspace", "desk", "macos", 146, 2, -7, 3, "float", "Desk"],
+  ["Mineral", "stone", "phone", 156, -9, 16, -8, "deep", "Stone"],
+  ["Soft proof", "light", "canvas", 110, 0, 0, 0, "soft", "Daylight"],
+  ["Desk review", "desk", "laptop", 155, 0, 0, 0, "deep", "Desk"],
+  ["Slate", "stone", "tablet", 136, 12, -12, 4, "float", "Stone"],
+  ["Evening notes", "oak", "phone", 170, 0, 0, 12, "deep", "Oak"],
+  ["Linen reading", "linen", "tablet", 148, 4, 2, -5, "soft", "Linen"],
+];
+
+export const STUDIO_PRESETS: readonly StylePreset[] = sets.map(
+  ([name, photo, device, padding, rotateX, rotateY, rotateZ, preset, family]) => ({
+    id: `studio-${photo}-${device}`,
+    name,
+    family,
+    patch: completeStylePatch({
+      canvas: { padding },
+      background: {
+        fill: {
+          kind: "image",
+          assetId: `builtin:studio-${photo}`,
+          fit: "cover",
+          focusX: 0.5,
+          focusY: 0.5,
+          tint: 0,
+          blur: 0,
+        },
+      },
+      card: {
+        frame: { id: device, theme: device === "browser" ? "light" : "dark" },
+        tilt: { rotateX, rotateY, rotateZ, perspective: 3.8 },
+        shadow: { preset, strength: 1.15, color: "#241c14" },
+      },
+    }),
+  }),
+);
+
 export function getStylePreset(id: string): StylePreset | undefined {
+  return STYLE_PRESETS.find((s) => s.id === id) ?? STUDIO_PRESETS.find((s) => s.id === id);
+}
+
+export function getLookPreset(id: string): StylePreset | undefined {
   return STYLE_PRESETS.find((s) => s.id === id);
 }

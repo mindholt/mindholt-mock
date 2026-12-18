@@ -321,7 +321,7 @@ export function addItems(
     rest = rest.slice(1);
     opts = { ...opts, activate: false };
   }
-  const b: Batch = isBatch(d) ? d : batchFromScene(d, { name: opts.currentName ?? "shotcandy" });
+  const b: Batch = isBatch(d) ? d : batchFromScene(d, { name: opts.currentName ?? "mindholt-mock" });
   const items = rest.map(makeItem);
   const next: Batch = { ...b, items: [...b.items, ...items] };
   if (opts.activate && isBatch(doc)) {

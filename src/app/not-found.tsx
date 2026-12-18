@@ -5,7 +5,7 @@ import { TOOL_PAGES } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Page not found",
-  description: "This page melted. Open the Shotcandy editor to make your screenshots look lovely.",
+  description: "This page could not be found. Open MindHolt Mock to edit screenshots and create device mockups.",
   robots: { index: false },
 };
 
@@ -105,7 +105,7 @@ export default function NotFound() {
             Open the editor
           </Link>
           <Link className="btn btn-secondary btn-xl" href="/about/">
-            About Shotcandy
+            About MindHolt Mock
           </Link>
         </div>
         <nav className="tag-list nf-tools" aria-label="Tools">

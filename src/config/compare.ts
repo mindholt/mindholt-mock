@@ -5,7 +5,7 @@
 export const COMPARE_CHECKED = "30 September 2026";
 
 export const TOOLS = {
-  shotcandy: { name: "Shotcandy" },
+  shotcandy: { name: "MindHolt Mock" },
   shots: { name: "Shots.so", href: "https://shots.so" },
   screely: { name: "Screely", href: "https://screely.app" },
   pika: { name: "Pika", href: "https://pika.style/pricing" },

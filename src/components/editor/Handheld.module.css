@@ -1,0 +1,121 @@
+.entry {
+  display: block;
+  width: 100%;
+}
+.entry .art {
+  background:
+    url("/studio/hand-desk.webp") center / cover no-repeat,
+    url("/samples/sample-mobile-habits.webp") 47% 42% / 27% 72% no-repeat,
+    #181c1e;
+}
+.bar {
+  grid-row: 1;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--sc-surface);
+  padding: 0 14px;
+  border-bottom: 1px solid var(--sc-line);
+  font-size: 14px;
+}
+.preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 2vw, 36px);
+  font-size: 14px;
+  text-align: center;
+}
+.preview canvas {
+  max-height: 100%;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  box-shadow:
+    0 2px 5px #0001,
+    0 12px 32px #0002;
+}
+.controls {
+  background: var(--sc-surface);
+  border-left: 1px solid var(--sc-line);
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.controls fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 16px max(24px, env(safe-area-inset-bottom));
+  min-width: 0;
+  border: none;
+  font-size: 13px;
+}
+.controls h2 {
+  font-size: 17px;
+  font-weight: 650;
+}
+.controls label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 550;
+}
+.controls input,
+.controls select {
+  max-width: 100%;
+  min-width: 0;
+  accent-color: var(--sc-accent);
+  color: inherit;
+}
+.controls input:not([type="checkbox"]),
+.controls select {
+  width: 100%;
+  border: 1px solid var(--sc-line-strong);
+  border-radius: 6px;
+  background: var(--sc-well);
+  padding: 7px;
+  min-height: 36px;
+  font-weight: 400;
+}
+.controls input[type="color"] {
+  width: 55px;
+}
+.controls p {
+  line-height: 1.5;
+  color: var(--sc-ink-2);
+  font-size: 12px;
+}
+@media (max-width: 767px) {
+  .workspace[data-layout] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 52px minmax(0, 45fr) minmax(0, 55fr);
+  }
+  .bar {
+    padding: 0 8px;
+  }
+  .bar strong {
+    display: none;
+  }
+  .bar button {
+    font-size: 13px;
+    padding-inline: 9px;
+    min-height: 40px;
+  }
+  .controls {
+    border-left: 0;
+    border-top: 1px solid var(--sc-line);
+  }
+  .controls fieldset {
+    gap: 12px;
+  }
+  .controls input,
+  .controls select {
+    font-size: 16px;
+  }
+}

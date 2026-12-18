@@ -5,11 +5,11 @@ import { APPSTORE_SIZES, SET_MAX_SLIDES, SET_MIN_SLIDES } from "@/engine/appstor
 
 const APPLE =
   "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/";
-const DESC = `Make App Store screenshots at Apple's exact sizes: ${SET_MIN_SLIDES} to ${SET_MAX_SLIDES} slides with headlines, device frames and one style. Free, no sign-up, nothing uploaded.`;
+const DESC = `Make App Store screenshots in your browser. Create ${SET_MIN_SLIDES} to ${SET_MAX_SLIDES} slides with headlines, device frames and one style. No sign-up required.`;
 
 export const metadata = pageMetadata({
   path: "/app-store-screenshots/",
-  title: "App Store screenshot generator, free · Shotcandy",
+  title: "App Store screenshot generator, free · MindHolt Mock",
   social: "Free App Store screenshot generator, at Apple's exact sizes",
   description: DESC,
   image: "/og/app-store-screenshots.png",
@@ -126,7 +126,7 @@ const d: ToolPageData = {
       body: (
         <>
           <p>
-            These are the sizes Shotcandy exports, from Apple&apos;s{" "}
+            These are the sizes MindHolt Mock exports, from Apple&apos;s{" "}
             <a href={APPLE} target="_blank" rel="noopener noreferrer">
               screenshot specifications
             </a>
@@ -168,7 +168,7 @@ const d: ToolPageData = {
       body: (
         <>
           <p>
-            App Store Connect rejects images with an alpha channel. Shotcandy writes the set&apos;s
+            App Store Connect rejects images with an alpha channel. MindHolt Mock writes the set&apos;s
             PNGs without one, so rounded corners and shadows sit on the background colour instead of
             transparency, and the upload goes through.
           </p>
@@ -245,10 +245,6 @@ const d: ToolPageData = {
         feature: "Localised headlines",
         values: ["No", "Not listed", "Pro", "Pro (AI)", "Standard plan"],
       },
-      {
-        feature: "Open source",
-        values: ["Yes, MIT", "Yes, Apache 2.0", "No", "No", "No"],
-      },
     ],
     checked: COMPARE_CHECKED,
   },
@@ -260,19 +256,19 @@ const d: ToolPageData = {
     ],
     [
       "How many screenshots can I upload?",
-      "Apple allows 1 to 10 per display size. Shotcandy sets have 3 to 10 slides.",
+      "Apple allows 1 to 10 per display size. MindHolt Mock sets have 3 to 10 slides.",
     ],
     [
       "Why was my PNG rejected by App Store Connect?",
-      "Usually because it has an alpha channel (transparency). Shotcandy's App Store exports are saved without one.",
+      "Usually because it has an alpha channel (transparency). MindHolt Mock's App Store exports are saved without one.",
     ],
     [
       "Is it really free?",
-      "Yes. There's no account and no plan, and App Store sets never carry a watermark. The project is open source under the MIT license.",
+      "Yes. Create and export App Store sets without signing up. The editor omits the corner credit from these sets.",
     ],
     [
-      "Are my app screenshots uploaded?",
-      "No. The slides are rendered in your browser, and the ZIP is built there too.",
+      "Where are the screenshots processed?",
+      "The slides are rendered in your browser, and the ZIP is built there too.",
     ],
     [
       "Can I make Google Play screenshots?",

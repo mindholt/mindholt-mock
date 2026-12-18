@@ -1,0 +1,30 @@
+.inspector-navigation {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--sc-line);
+  background: var(--sc-surface);
+}
+.inspector-navigation button {
+  flex: 1 0 auto;
+  padding: 7px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 5px;
+  color: var(--sc-ink-2);
+}
+.inspector-navigation button[aria-current],
+.inspector-navigation button:hover,
+.inspector-navigation button:focus-visible {
+  background: var(--sc-accent-soft);
+  color: var(--sc-accent-text);
+}
+.inspector:has(.inspector-navigation) {
+  scroll-padding-top: 48px;
+}
+.inspector .tray-head h2:focus {
+  color: var(--sc-accent-text);
+}

@@ -1,0 +1,281 @@
+.app[data-studio] .header .centre {
+  position: static;
+  transform: none;
+}
+.app[data-studio] > .studio-scenes {
+  display: none;
+}
+.studio-scenes {
+  min-width: 0;
+  color: var(--sc-ink);
+  background: var(--sc-surface);
+}
+.scene-head,
+.scene-groups {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.scene-head {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.scene-head h2 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.scene-head span {
+  font: 12px var(--sc-font-mono);
+  color: var(--sc-ink-2);
+}
+.scene-groups {
+  gap: 2px;
+  padding: 3px;
+  background: var(--sc-well);
+  border-radius: 8px;
+}
+.scene-groups button {
+  flex: 1;
+  padding: 7px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+}
+.scene-groups button[aria-pressed="true"] {
+  background: var(--sc-ink);
+  color: var(--sc-on-ink);
+}
+.scene-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 14px 10px;
+  overflow-y: auto;
+  padding: 4px;
+  margin: 12px -4px;
+}
+.looks-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 7px;
+}
+.scene-look-card {
+  min-width: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.scene-look-card .scene-art {
+  aspect-ratio: 1.2;
+}
+.scene-look-card .scene-name {
+  font-size: 11px;
+}
+.scene-look-card.on .scene-art {
+  outline: 2px solid var(--sc-accent);
+  outline-offset: 2px;
+}
+.scene-look-card:focus-visible {
+  outline: 2px solid var(--sc-accent);
+  outline-offset: 2px;
+}
+.scene-groups button[aria-selected="true"] {
+  background: var(--sc-ink);
+  color: var(--sc-on-ink);
+}
+.scene-cards button {
+  min-width: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.scene-art {
+  display: block;
+  position: relative;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  background: var(--sc-well);
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px var(--sc-line);
+}
+.scene-art canvas,
+.scene-art .skeleton {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.scene-name {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scene-cards button:hover .scene-art {
+  outline: 1px solid var(--sc-ink-2);
+  outline-offset: 2px;
+}
+.scene-cards button[aria-pressed="true"] .scene-art {
+  outline: 2px solid var(--sc-accent);
+  outline-offset: 2px;
+}
+.scene-cards button[aria-pressed="true"] .scene-name {
+  color: var(--sc-accent-text);
+}
+.scene-import {
+  grid-column: 1 / -1;
+  order: -1;
+  width: 100%;
+  min-height: 38px;
+}
+.scene-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  border-top: 1px solid var(--sc-line);
+  padding-top: 10px;
+}
+.scene-actions > button {
+  min-width: 0;
+  min-height: 36px;
+  padding-inline: 5px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: normal;
+}
+.compact .scene-actions {
+  display: flex;
+  padding: 6px 12px;
+  overflow-x: auto;
+}
+.compact .scene-actions > button {
+  flex: 1 0 98px;
+}
+.compact .scene-cards .scene-item {
+  flex-shrink: 0;
+}
+.scene-cards button:focus-visible {
+  outline: 2px solid var(--sc-accent);
+  outline-offset: 1px;
+}
+.studio-scenes.compact .scene-cards {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 10px 15px;
+  margin: 0;
+}
+.studio-scenes.compact .scene-cards .scene-item {
+  flex: 0 0 106px;
+}
+.scene-item {
+  position: relative;
+  min-width: 0;
+}
+.scene-item [data-scene] {
+  display: block;
+  width: 100%;
+}
+.save-scene {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.save-scene input {
+  min-width: 0;
+  flex: 1;
+  padding: 9px;
+  background: var(--sc-well);
+  border: 1px solid var(--sc-line);
+  border-radius: 6px;
+  color: inherit;
+}
+.save-scene button {
+  color: var(--sc-accent-text);
+  white-space: nowrap;
+}
+.compact .save-scene {
+  flex: 0 0 190px;
+}
+.scene-help {
+  display: block;
+  margin: 10px 1px 0;
+  color: var(--sc-ink-2);
+  font-size: 11px;
+}
+@media (hover: hover) {
+  .scene-item:not(:hover, :focus-within) .scene-star[aria-pressed="false"] {
+    opacity: 0;
+  }
+}
+.scene-item .scene-star {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fffe;
+  text-align: center;
+  color: #171819;
+  font-size: 17px;
+}
+.scene-item .scene-star[aria-pressed="true"] {
+  color: #bd3815;
+}
+.scene-groups button {
+  white-space: nowrap;
+  padding-inline: 2px;
+  font-size: 11px;
+}
+.scene-empty {
+  grid-column: 1/-1;
+  padding: 16px 4px;
+  font-size: 13px;
+  color: var(--sc-ink-2);
+}
+.scene-inline {
+  border-bottom: 1px solid var(--sc-line);
+}
+@media (min-width: 1160px) {
+  .app[data-studio] {
+    grid-template-columns: clamp(254px, 20vw, 316px) minmax(0, 1fr) var(--sc-inspector-w);
+  }
+  .app[data-studio] > .studio-scenes {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    padding: 18px 14px 14px;
+    border-right: 1px solid var(--sc-line);
+  }
+  .app[data-studio] .scene-inline {
+    display: none;
+  }
+}
+@media (max-width: 1020px) {
+  .app .header > a.chip.soft {
+    display: none;
+  }
+}
+@media (max-width: 410px) {
+  .m .m-top > .chip {
+    padding-inline: 6px;
+    gap: 3px;
+    min-width: 0;
+  }
+  .m .m-top > .btn-primary {
+    padding-inline: 9px;
+    gap: 4px;
+  }
+  .m .m-top > .brand {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .m .m-top > .btn-primary svg {
+    display: none;
+  }
+}

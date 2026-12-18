@@ -2,11 +2,11 @@ import Link from "next/link";
 import { ToolLanding, pageMetadata, type ToolPageData } from "@/components/site/ToolLanding";
 
 const DESC =
-  "Make a 1200×630 link-preview image from any screenshot. Sizes for X, LinkedIn and Facebook. Free, open source, runs in your browser.";
+  "Make a 1200×630 link-preview image from a screenshot in your browser. Includes sizes for X, LinkedIn and Facebook.";
 
 export const metadata = pageMetadata({
   path: "/og-image-maker/",
-  title: "Open Graph image maker (1200×630), free · Shotcandy",
+  title: "Open Graph image maker (1200×630), free · MindHolt Mock",
   social: "Make an Open Graph image from any screenshot",
   description: DESC,
   image: "/og/og-image-maker.png",
@@ -37,7 +37,7 @@ const d: ToolPageData = {
       Make an <em>Open Graph image</em> from any screenshot
     </>
   ),
-  lede: "Link previews at exactly 1200 × 630, the size Facebook, LinkedIn, Slack and X expect. Paste a screenshot, pick a style, export. Nothing leaves your browser.",
+  lede: "Create a 1200 × 630 link preview. Paste a screenshot, pick a style and export the image from your browser.",
   style: "aurora-pop",
   size: "og",
   frameLabel: "1200 × 630 canvas",
@@ -212,7 +212,7 @@ const d: ToolPageData = {
       body: (
         <p>
           If every page on your site needs its own preview with the page title in it, generating
-          them in code (for example with <code>@vercel/og</code> or Satori) scales better. Shotcandy
+          them in code (for example with <code>@vercel/og</code> or Satori) scales better. MindHolt Mock
           is for the pages where a real screenshot says more than a title: the homepage, a launch, a
           feature, a changelog entry. It takes a minute, and there&apos;s no template to maintain.
           See the <Link href="/screenshot-beautifier/">screenshot beautifier</Link> for every style
@@ -232,12 +232,12 @@ const d: ToolPageData = {
       "Yes. X link cards and LinkedIn link previews use the same 1.91:1 shape; there are dedicated 1200 × 628 presets too.",
     ],
     [
-      "Is it free and private?",
-      "Yes. No sign-up, the corner credit is one click off, and your screenshot never leaves your browser.",
+      "Can I use it for free?",
+      "Yes. Rendering runs in your browser and no sign-up is required.",
     ],
     [
       "Can I export at higher resolution?",
-      "Yes, up to 4×. Keep the file under 8 MB for Facebook and 5 MB for X and LinkedIn. Export for a destination and Shotcandy checks the file fits.",
+      "Yes, up to 4×. Keep the file under 8 MB for Facebook and 5 MB for X and LinkedIn. Export for a destination and MindHolt Mock checks the file fits.",
     ],
     [
       "PNG or JPEG?",

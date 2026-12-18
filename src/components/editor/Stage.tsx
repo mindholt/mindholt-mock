@@ -27,11 +27,15 @@ import { Board } from "./Board";
 import { CaptionLayer, CodeLineLayer, StageNotes } from "./StageNotes";
 import { BatchProgress } from "./BatchScope";
 import { ScreensLayer } from "./ScreensLayer";
+import { useZh } from "./language";
+import { requestInspectorJump } from "./inspector-navigation-events";
+import { applyMat3 } from "@/engine/math/matrix";
 
 const MAX_PREVIEW_SIDE = 8192;
 const MAX_PREVIEW_AREA = 36_000_000;
 
 export function Stage({ narrow = false }: { narrow?: boolean }) {
+  const zh = useZh();
   const app = useApp();
   const scene = useScene((s) => s.scene);
   const selection = useScene((s) => s.selection);
@@ -231,7 +235,7 @@ export function Stage({ narrow = false }: { narrow?: boolean }) {
   // Space to pan.
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat) return;
+      if (e.code !== "Space" || e.repeat || document.querySelector("dialog[open]")) return;
       const t = e.target as HTMLElement;
       if (t.closest("input, textarea, button, [role=slider], [contenteditable]")) return;
       setSpaceDown(true);
@@ -326,6 +330,30 @@ export function Stage({ narrow = false }: { narrow?: boolean }) {
       setPanning(true);
       return;
     }
+    if (
+      !narrow &&
+      mode === "screenshot" &&
+      tool === "select" &&
+      !selection &&
+      !showFrames &&
+      !showScreens &&
+      e.button === 0 &&
+      (e.target === e.currentTarget || onComp)
+    ) {
+      const bounds = compRef.current?.getBoundingClientRect();
+      const pt =
+        onComp &&
+        bounds &&
+        layout.canvasToCard &&
+        applyMat3(layout.canvasToCard, {
+          x: ((e.clientX - bounds.left) * W) / bounds.width,
+          y: ((e.clientY - bounds.top) * H) / bounds.height,
+        });
+      const { width, height } = layout.card.size;
+      requestInspectorJump(
+        pt && pt.x >= 0 && pt.x <= width && pt.y >= 0 && pt.y <= height ? "frame" : "background",
+      );
+    }
     if (e.target === e.currentTarget || !onComp) {
       if (selection) app.store.select(null);
       if (editing) app.ui.set({ editingText: null });
@@ -396,7 +424,9 @@ export function Stage({ narrow = false }: { narrow?: boolean }) {
       }}
     >
       {/* The page's h1 (inside main, so it sits in a landmark) once the empty state's own is gone. */}
-      {(board || hasContent) && <h1 className="sr-only">Shotcandy editor</h1>}
+      {(board || hasContent) && (
+        <h1 className="sr-only">{zh ? "MindHolt Mock 编辑器" : "MindHolt Mock editor"}</h1>
+      )}
       {board && <Board narrow={narrow} />}
       {!board && !hasContent && <EmptyState narrow={narrow} />}
       {!board && hasContent && (
@@ -416,7 +446,7 @@ export function Stage({ narrow = false }: { narrow?: boolean }) {
               className="preview"
               data-testid="preview"
               role="img"
-              aria-label={`Preview, ${W} by ${H} pixels`}
+              aria-label={zh ? `预览，${W} × ${H} 像素` : `Preview, ${W} by ${H} pixels`}
             />
             {showScreens && (
               <ScreensLayer scene={scene} zoom={zoom} compRef={compRef} spaceDown={spaceDown} />

@@ -8,8 +8,17 @@ import { Icon } from "../icons";
 import { Popover, focusNextFrame, menuKeys } from "../ui/controls";
 import { useApp, useUi } from "./context";
 import { MODES } from "./modes";
+import { useZh } from "./language";
+
+const zhModes = {
+  screenshot: ["截图", "为截图添加背景或设备边框"],
+  code: ["代码", "粘贴代码并生成高亮图片"],
+  post: ["卡片", "制作社交动态与引语卡片"],
+  appstore: ["应用商店", "批量制作应用商店截图"],
+} as const;
 
 export function ModeSwitch({ compact = false }: { compact?: boolean }) {
+  const zh = useZh();
   const app = useApp();
   const mode = useUi((s) => s.mode);
   const ref = useRef<HTMLDivElement>(null);
@@ -25,7 +34,7 @@ export function ModeSwitch({ compact = false }: { compact?: boolean }) {
     const ro = new ResizeObserver(measure);
     ro.observe(root);
     return () => ro.disconnect();
-  }, [mode]);
+  }, [mode, zh]);
   const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (!d) return;
@@ -41,7 +50,7 @@ export function ModeSwitch({ compact = false }: { compact?: boolean }) {
       ref={ref}
       className={`mode-switch${compact ? " compact" : ""}`}
       role="tablist"
-      aria-label="What are you making?"
+      aria-label={zh ? "选择创作模式" : "What are you making?"}
       data-testid="mode-switch"
       onKeyDown={onKey}
     >
@@ -62,15 +71,15 @@ export function ModeSwitch({ compact = false }: { compact?: boolean }) {
             aria-selected={on}
             tabIndex={on ? 0 : -1}
             data-mode={m.id}
-            aria-label={m.label}
+            aria-label={zh ? zhModes[m.id][0] : m.label}
             className={`has-tip${on ? " on" : ""}`}
             onClick={() => app.setMode(m.id)}
           >
             <Icon name={m.icon} size="sm" />
-            <span className="lbl">{compact ? m.short : m.label}</span>
+            <span className="lbl">{zh ? zhModes[m.id][0] : compact ? m.short : m.label}</span>
             {!compact && (
               <span className="tip mode-tip" aria-hidden="true">
-                <b>{m.label}</b> {m.blurb}
+                <b>{zh ? zhModes[m.id][0] : m.label}</b> {zh ? zhModes[m.id][1] : m.blurb}
               </span>
             )}
           </button>
@@ -82,6 +91,7 @@ export function ModeSwitch({ compact = false }: { compact?: boolean }) {
 
 /** Narrow layout: the current mode as a small chip that opens a menu. */
 export function MobileModeButton() {
+  const zh = useZh();
   const app = useApp();
   const mode = useUi((s) => s.mode);
   const open = useUi((s) => s.popover === "mode");
@@ -96,7 +106,9 @@ export function MobileModeButton() {
         className={`chip mode-chip${open ? " on" : ""}`}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Mode: ${cur.label}. Change mode`}
+        aria-label={
+          zh ? `当前模式：${zhModes[cur.id][0]}，点击切换` : `Mode: ${cur.label}. Change mode`
+        }
         data-testid="mode-chip"
         onClick={() => app.ui.set({ popover: open ? null : "mode" })}
       >
@@ -107,7 +119,7 @@ export function MobileModeButton() {
         open={open}
         anchor={ref}
         onClose={close}
-        label="Mode"
+        label={zh ? "创作模式" : "Mode"}
         role="menu"
         className="menu"
         width={260}
@@ -127,8 +139,8 @@ export function MobileModeButton() {
             >
               <Icon name={m.icon} size="sm" />
               <span>
-                <b>{m.label}</b>
-                <small>{m.blurb}</small>
+                <b>{zh ? zhModes[m.id][0] : m.label}</b>
+                <small>{zh ? zhModes[m.id][1] : m.blurb}</small>
               </span>
             </button>
           ))}

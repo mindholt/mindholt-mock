@@ -9,7 +9,10 @@ import { AnnotationInspector, Colours } from "./AnnotationInspector";
 import { type MobileTab, formatBytes, styleName } from "./app";
 import { useApp, useScene, useUi } from "./context";
 import { TOOLS } from "./Dock";
+import { useZh } from "./language";
 import {
+  LanguageButton,
+  FitBadge,
   DestinationChips,
   SetExportPanel,
   SizeChip,
@@ -32,6 +35,7 @@ import { ScreensTray } from "./ScreensTray";
 import { BatchScope, useActiveGroups } from "./BatchScope";
 import { useBatch } from "./batch-ui";
 import type { OverrideGroup } from "@/engine/batch/style";
+import { StudioScenes } from "./StudioScenes";
 
 type TabDef = { id: MobileTab; label: string; icon: IconName };
 
@@ -61,12 +65,35 @@ const APPSTORE_TABS: TabDef[] = [
   { id: "frame", label: "Device", icon: "framePhone" },
 ];
 
+const tabNames: Record<string, string> = {
+  Code: "代码",
+  Theme: "主题",
+  Motion: "动效",
+  Background: "背景",
+  Window: "窗口",
+  Draw: "标注",
+  Card: "卡片",
+  Style: "样式",
+  Layout: "布局",
+  Slide: "单页",
+  Set: "整组",
+  Device: "设备",
+  Styles: "样式",
+  Frame: "边框",
+};
+
 export function useMobileTabs(): TabDef[] {
   const mode = useUi((s) => s.mode);
-  if (mode === "code") return CODE_TABS;
-  if (mode === "post") return POST_TABS;
-  if (mode === "appstore") return APPSTORE_TABS;
-  return TABS;
+  const zh = useZh();
+  const tabs =
+    mode === "code"
+      ? CODE_TABS
+      : mode === "post"
+        ? POST_TABS
+        : mode === "appstore"
+          ? APPSTORE_TABS
+          : TABS;
+  return zh ? tabs.map((tab) => ({ ...tab, label: tabNames[tab.label] ?? tab.label })) : tabs;
 }
 
 const TABS: TabDef[] = [
@@ -79,23 +106,32 @@ const TABS: TabDef[] = [
 ];
 
 function MobileHeader() {
+  const zh = useZh();
   const app = useApp();
   const mode = useUi((s) => s.mode);
   const hasContent = useUi((s) => s.hasContent);
   const canUndo = useScene((s) => s.canUndo);
   return (
-    <header className="m-top">
-      <a href="/about/" aria-label="About Shotcandy" className="brand">
+    <header
+      className="m-top"
+      style={{ gap: "clamp(3px, calc(5vw - 13px), 8px)", paddingInline: "clamp(6px, 2.5vw, 12px)" }}
+    >
+      <a
+        href="/about/"
+        aria-label={zh ? "关于 MindHolt Mock" : "About MindHolt Mock"}
+        className="brand"
+      >
         <LogoMark className="mark" />
       </a>
       <MobileModeButton />
       {mode !== "appstore" && <SizeChip compact />}
       <div style={{ flex: 1 }} />
+      <LanguageButton />
       {hasContent && (
         <button
           type="button"
           className="icon-btn"
-          aria-label="Undo"
+          aria-label={zh ? "撤销" : "Undo"}
           disabled={!canUndo}
           onClick={() => app.store.undo()}
         >
@@ -105,17 +141,19 @@ function MobileHeader() {
       <button
         type="button"
         className="btn btn-primary"
+        style={{ paddingInline: "clamp(7px, calc(10vw - 25px), 14px)" }}
         disabled={!hasContent}
         data-testid="export"
         onClick={() => app.ui.set({ mobileExport: true })}
       >
-        <Icon name="download" /> Export
+        <Icon name="download" /> {zh ? "导出" : "Export"}
       </button>
     </header>
   );
 }
 
 function StyleRail() {
+  const zh = useZh();
   const app = useApp();
   const { current } = useStyleRow();
   const ids = [
@@ -135,17 +173,17 @@ function StyleRail() {
   const list =
     current && !ids.includes(current) && getStylePreset(current) ? [current, ...ids] : ids;
   return (
-    <div className="rail" role="group" aria-label="Styles">
+    <div className="rail" role="group" aria-label={zh ? "样式" : "Styles"}>
       <button
         type="button"
         className="preset shuffle-tile"
         onClick={() => app.shuffle()}
-        aria-label="Candy Shuffle: a whole new look"
+        aria-label={zh ? "随机切换样式" : "Shuffle styles"}
       >
         <div className="thumb">
           <Icon name="shuffle" />
         </div>
-        <span className="name">Shuffle</span>
+        <span className="name">{zh ? "随机" : "Shuffle"}</span>
       </button>
       {list.map((id) => {
         const p = getStylePreset(id);
@@ -175,7 +213,7 @@ function StyleRail() {
         type="button"
         className="preset"
         onClick={() => app.ui.set({ modal: "gallery" })}
-        aria-label="All styles"
+        aria-label={zh ? "所有样式" : "All styles"}
       >
         <div
           className="thumb"
@@ -183,25 +221,26 @@ function StyleRail() {
         >
           <Icon name="plus" />
         </div>
-        <span className="name">All styles</span>
+        <span className="name">{zh ? "所有样式" : "All styles"}</span>
       </button>
     </div>
   );
 }
 
 function FrameQuick() {
+  const zh = useZh();
   const app = useApp();
   const id = useScene((s) => s.scene.card.frame.id);
   return (
     <div className="mini-row">
       <Segmented
-        label="Frame"
+        label={zh ? "边框" : "Frame"}
         value={["none", "phone", "browser", "macos"].includes(id) ? id : null}
         onChange={(v) => app.set(["card", "frame", "id"], v)}
         options={[
-          { value: "none", label: "None" },
-          { value: "phone", label: "Phone" },
-          { value: "browser", label: "Browser" },
+          { value: "none", label: zh ? "无" : "None" },
+          { value: "phone", label: zh ? "手机" : "Phone" },
+          { value: "browser", label: zh ? "浏览器" : "Browser" },
           { value: "macos", label: "macOS" },
         ]}
       />
@@ -210,16 +249,18 @@ function FrameQuick() {
 }
 
 function DrawTools() {
+  const zh = useZh();
+  const labels = { select: "选择", text: "文字", arrow: "箭头", rect: "高亮", redact: "模糊" };
   const app = useApp();
   const tool = useUi((s) => s.tool);
   return (
-    <div className="draw-tools" role="toolbar" aria-label="Annotation tools">
+    <div className="draw-tools" role="toolbar" aria-label={zh ? "标注工具" : "Annotation tools"}>
       {TOOLS.map((t) => (
         <button
           key={t.id}
           type="button"
           className={`tool${tool === t.id ? " on" : ""}`}
-          aria-label={t.label}
+          aria-label={zh ? labels[t.id] : t.label}
           aria-pressed={tool === t.id}
           onClick={() => app.setTool(t.id)}
         >
@@ -253,6 +294,7 @@ function QuickColours() {
 }
 
 function MobileSheet() {
+  const zh = useZh();
   const app = useApp();
   const tabs = useMobileTabs();
   const mode = useUi((s) => s.mode);
@@ -300,13 +342,15 @@ function MobileSheet() {
       ref={ref}
       className={`m-sheet${dragH !== null ? " dragging" : ""}`}
       style={{ height }}
-      aria-label="Edit"
+      aria-label={zh ? "编辑" : "Edit"}
     >
       <div
         className="grab"
         role="button"
         tabIndex={0}
-        aria-label={expanded ? "Collapse panel" : "Expand panel"}
+        aria-label={
+          zh ? (expanded ? "收起面板" : "展开面板") : expanded ? "Collapse panel" : "Expand panel"
+        }
         aria-expanded={expanded}
         onPointerDown={onDown}
         onPointerMove={onMove}
@@ -341,8 +385,13 @@ function MobileSheet() {
         {tab === "window" && <WindowTray bare />}
         {tab === "styles" && (
           <>
-            <StyleRail />
-            <FrameQuick />
+            <StudioScenes compact />
+            {mode !== "screenshot" && (
+              <>
+                <StyleRail />
+                <FrameQuick />
+              </>
+            )}
           </>
         )}
         {tab === "motion" && <MotionTray bare />}
@@ -360,7 +409,7 @@ function MobileSheet() {
           </>
         )}
       </div>
-      <nav className="m-tabs" role="tablist" aria-label="Panels">
+      <nav className="m-tabs" role="tablist" aria-label={zh ? "编辑面板" : "Panels"}>
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -421,6 +470,7 @@ function CurrentThumb() {
 }
 
 function MobileExport() {
+  const zh = useZh();
   const app = useApp();
   const mode = useUi((s) => s.mode);
   const open = useUi((s) => s.mobileExport);
@@ -486,22 +536,30 @@ function MobileExport() {
         <div className="grab" onClick={close} aria-hidden="true" />
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <h2 id="m-export-title">
-            {appstore
-              ? "Export set"
-              : motionTab
-                ? "Save your clip"
-                : batch
-                  ? "Save your images"
-                  : "Save your image"}
+            {zh
+              ? appstore
+                ? "导出截图集"
+                : motionTab
+                  ? "保存视频"
+                  : batch
+                    ? "批量保存图片"
+                    : "保存图片"
+              : appstore
+                ? "Export set"
+                : motionTab
+                  ? "Save your clip"
+                  : batch
+                    ? "Save your images"
+                    : "Save your image"}
           </h2>
           {appstore ? null : scene.animation ? (
             <Segmented
-              label="Export type"
+              label={zh ? "导出类型" : "Export type"}
               value={motionTab ? "motion" : "image"}
               onChange={(kind) => app.setExportSettings({ kind })}
               options={[
-                { value: "image", label: "Image" },
-                { value: "motion", label: "Video" },
+                { value: "image", label: zh ? "图片" : "Image" },
+                { value: "motion", label: zh ? "视频" : "Video" },
               ]}
             />
           ) : (
@@ -533,14 +591,14 @@ function MobileExport() {
                   {styleName(scene.meta.stylePresetId, custom)}
                 </b>
                 <br />
-                {sizeLabel(scene.canvas.size)}
+                {sizeLabel(scene.canvas.size, zh)}
                 <br />
                 <span className="mono muted" style={{ overflowWrap: "anywhere" }}>
                   {file}
                 </span>
               </div>
             </div>
-            <div className="sub">For</div>
+            <div className="sub">{zh ? "用途" : "For"}</div>
             <DestinationChips />
             <div className="export-summary">
               <div className="dims">
@@ -550,22 +608,21 @@ function MobileExport() {
                 <span className="fmt">
                   {outFormat === "jpeg" ? "JPEG" : outFormat.toUpperCase()}
                 </span>
-                <span className="mono est">{est !== null ? formatBytes(est) : "sizing…"}</span>
+                <span className="mono est">
+                  {est !== null ? formatBytes(est) : zh ? "估算中…" : "sizing…"}
+                </span>
               </div>
               {verdict.kind !== "none" && (
                 <div className="why">
-                  <span className={`fit-badge ${verdict.kind}`}>
-                    <Icon name={verdict.kind === "fits" ? "check" : "alert"} size="xs" />
-                    {verdict.label}
-                  </span>
+                  <FitBadge verdict={verdict} />
                 </div>
               )}
             </div>
             {dest.id === "original" && (
               <>
-                <div className="sub">Format</div>
+                <div className="sub">{zh ? "格式" : "Format"}</div>
                 <Segmented<ExportFormat>
-                  label="Format"
+                  label={zh ? "格式" : "Format"}
                   value={settings.format}
                   onChange={(format) => app.setExportSettings({ format })}
                   options={[
@@ -574,14 +631,14 @@ function MobileExport() {
                     { value: "webp", label: "WebP" },
                   ]}
                 />
-                <div className="sub">Scale</div>
+                <div className="sub">{zh ? "倍率" : "Scale"}</div>
                 <Segmented
-                  label="Scale"
+                  label={zh ? "倍率" : "Scale"}
                   value={String(settings.scale)}
                   onChange={(v) => app.setExportSettings({ scale: Number(v) as ScaleChoice })}
                   options={[0, 1, 2, 3, 4].map((s) => ({
                     value: String(s),
-                    label: s === 0 ? "Auto" : `${s}×`,
+                    label: s === 0 ? (zh ? "自动" : "Auto") : `${s}×`,
                   }))}
                 />
               </>
@@ -599,7 +656,8 @@ function MobileExport() {
                 }}
                 data-autofocus
               >
-                <Icon name="zip" /> Save all {batch.items.length}
+                <Icon name="zip" />{" "}
+                {zh ? `保存全部 ${batch.items.length} 张` : `Save all ${batch.items.length}`}
               </button>
             )}
             <button
@@ -614,7 +672,14 @@ function MobileExport() {
               onClick={() => void app.share("save")}
               {...(batch ? {} : { "data-autofocus": true })}
             >
-              <Icon name="download" /> {batch ? "Save this image" : "Save to Photos"}
+              <Icon name="download" />{" "}
+              {zh
+                ? batch
+                  ? "保存当前图片"
+                  : "保存到相册"
+                : batch
+                  ? "Save this image"
+                  : "Save to Photos"}
             </button>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
               <button
@@ -622,14 +687,14 @@ function MobileExport() {
                 className="btn btn-secondary"
                 onClick={(e) => app.copy(e.currentTarget)}
               >
-                <Icon name="copy" /> Copy
+                <Icon name="copy" /> {zh ? "复制" : "Copy"}
               </button>
               <button
                 type="button"
                 className="btn btn-secondary"
                 onClick={() => void app.share("share")}
               >
-                <Icon name="link" /> Share…
+                <Icon name="link" /> {zh ? "分享…" : "Share…"}
               </button>
             </div>
           </>

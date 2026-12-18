@@ -805,7 +805,7 @@ export function normalizeScene(input: unknown): NormalizeResult {
     card: card(c, input.card),
     annotations,
     meta: {
-      name: str(c, "meta.name", meta.name, "shotcandy", 200),
+      name: str(c, "meta.name", meta.name, "mindholt-mock", 200),
       ...(typeof meta.stylePresetId === "string" ? { stylePresetId: meta.stylePresetId } : {}),
     },
   };
